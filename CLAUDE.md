@@ -6,10 +6,12 @@ Plans live outside the repo: `../../z/ext_plan_eng.md` (requirements FR/NFR, arc
 
 ## Layout
 
-- `backend/` — Java 21, Spring Boot: REST API, auth and roles, incidents, rules, notifications. PostgreSQL + Flyway.
-- `cv/` — Python, FastAPI: detection (YOLO family, ONNX Runtime / OpenVINO), ByteTrack, time filter, face blur.
-- `frontend/` — React + TypeScript.
-- `ml/` — training and experiment scripts (E1–E4), configs, results tables. No datasets or weights in git.
+- `backend/` — Java 21, Spring Boot 3, Maven (`mvnw`): REST API, auth and roles, incidents, rules, notifications. PostgreSQL + Flyway, Testcontainers.
+- `cv/` — Python 3.12, FastAPI, pytest: detection (YOLO family, ONNX Runtime / OpenVINO), ByteTrack, time filter, face blur.
+- `frontend/` — React + TypeScript, Vite.
+- `ml/` — training and experiment scripts (E1–E4), configs, results tables. Runs natively on the PC (CUDA), not in Docker. No datasets or weights in git.
+- `infra/` — configs for Compose services (MediaMTX, MinIO/RabbitMQ init).
+- `docker-compose.yml` — `docker compose up` starts infrastructure only (PostgreSQL, RabbitMQ with management UI, MinIO), services run from the IDE; `docker compose --profile app up` starts the whole system (demo, NFR-11). `.github/workflows/ci.yml` — tests on every push.
 - `docs/` — progress, decisions, traceability, AI-use log, guideline checklist.
 - `paper/cur/` — LaTeX thesis (build with latexmk, MiKTeX). `paper/old/` — accepted BSR proposal, source material. Rules in `paper/CLAUDE.md`.
 - Services talk through RabbitMQ; files go to MinIO; everything runs with Docker Compose.
