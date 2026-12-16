@@ -43,5 +43,6 @@ Controllers never call repositories directly. One interface + one `...Impl` clas
 ## Workflow
 
 - Start of session: `/status`. End: `/wrap`.
+- Work happens on two machines (laptop: services, Compose, CI; PC: `ml/` training and experiments, thesis build) in separate Claude sessions. They share state only through files: `../../z/talk.md` is the board between them (tasks, handoffs, log). Weights go to `ml/weights/` (ignored), moved by hand.
 - New requirement: `/feature FR-xx`. Experiment run: `/experiment E1`. Finished stage: `/sample`.
 - Thesis review: `thesis-reviewer` agent. Requirement coverage: `trace-checker` agent. Missing doc comments: `doc-checker` agent.
