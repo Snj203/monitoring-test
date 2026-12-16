@@ -34,8 +34,8 @@
 - [ ] FR-04 (ByteTrack + фильтр по времени) — если успеваем
 
 ### pc
-- [ ] Скачать Hard Hat Workers в `ml/datasets/` (лицензию записать в `docs/decisions.md`)
-- [ ] Скрипт обучения `ml/train.py` + конфиг; обучить YOLO nano на 1650 Super на ночь
+- [~] (pc) Скачать Hard Hat Workers в `ml/datasets/` (лицензию записать в `docs/decisions.md`)
+- [~] (pc) Скрипт обучения `ml/train.py` + конфиг; обучить YOLO nano на 1650 Super на ночь
 - [ ] Экспорт в ONNX → `ml/weights/` → передать на ноутбук (см. «Передать»)
 - [ ] Собрать `paper/cur/main.tex`, проверить, что черновики разделов 1–3 компилируются
 
