@@ -1,0 +1,44 @@
+# Traceability matrix
+
+Requirement → architecture component → code → test → evaluation. Requirements text: `../../z/ext_plan_eng.md` sections 4–5. Status: `—` not started, `wip`, `done`.
+
+Update the row when a feature is finished (`/feature`, `/wrap`). Checked by the `trace-checker` agent.
+
+## Functional requirements (core)
+
+| ID | Short name | Component | Code | Test | Evaluation | Status |
+|---|---|---|---|---|---|---|
+| FR-01 | Video upload, async processing | backend, cv, RabbitMQ, MinIO | | | NFR-05 | — |
+| FR-02 | Detection: industrial / sanitary sets | cv | | | E1, E3 | — |
+| FR-03 | Result view with boxes and violations | frontend, backend | | | | — |
+| FR-04 | Tracking + time threshold | cv | | | E2 | — |
+| FR-05 | Login, roles, server-side checks | backend | | | | — |
+| FR-06 | User management | backend, frontend | | | | — |
+| FR-07 | Incident log, statuses, history | backend, frontend | | | | — |
+| FR-08 | Cameras (RTSP / webcam), status | backend, cv | | | | — |
+| FR-09 | Live view with boxes | cv, frontend | | | | — |
+| FR-10 | Incidents from live cameras | cv, backend | | | NFR-02 | — |
+| FR-11 | Zones, required items, templates | backend, cv, frontend | | | E2 | — |
+| FR-12 | Telegram notifications | backend | | | E4 | — |
+| FR-13 | Dashboard | backend, frontend | | | | — |
+| FR-14 | Face blurring | cv | | | NFR-08 | — |
+| FR-15 | Snapshot retention | backend | | | | — |
+| FR-16 | Audit log | backend | | | | — |
+| FR-17 | Kyrgyz and Russian UI | frontend | | | | — |
+
+## Non-functional requirements
+
+| ID | Quality | Target | Measured by | Result | Status |
+|---|---|---|---|---|---|
+| NFR-01 | Performance | ≥ 10 fps, 640 px, 4 vCPU | E1 | | — |
+| NFR-02 | Latency | Telegram ≤ 5 s p95 | E4 | | — |
+| NFR-03 | Accuracy | mAP@0.5 ≥ 0.80 (hard hat, vest, head cover, mask) | E1 | | — |
+| NFR-04 | False alarms | ≤ 2/h per camera, ≥ 2× fewer than without tracking | E2 | | — |
+| NFR-05 | File processing | 1 min 720p ≤ 3 min on CPU | measurement | | — |
+| NFR-06 | Reliability | no lost events when backend is down | integration test | | — |
+| NFR-07 | Security | HTTPS, bcrypt, encrypted camera passwords, ZAP no High | ZAP + tests | | — |
+| NFR-08 | Privacy | ≤ 5% faces missed, 30-day retention | test set | | — |
+| NFR-09 | Usability | SUS ≥ 70 | E5 | | — |
+| NFR-10 | Accessibility | Lighthouse ≥ 90, keyboard | Lighthouse / axe | | — |
+| NFR-11 | Reproducibility | clean machine, one command, ≤ 15 min | clean VM | | — |
+| NFR-12 | Maintainability | backend business logic coverage ≥ 70% | JaCoCo | | — |

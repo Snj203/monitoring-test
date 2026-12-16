@@ -1,0 +1,45 @@
+# monitoring-test
+
+Diploma project: on-premise CPU-only CV system that detects missing PPE (hard hat, vest) and sanitary items (head cover, mask, gloves) on camera video and turns them into incidents with notifications. Category: Full-Stack Software Development (Ala-Too FEI guideline, Appendix 1).
+
+Plans live outside the repo: `../../z/ext_plan_eng.md` (requirements FR/NFR, architecture, experiments), `../../z/exec_plan_ru.md` (phases and weeks). Read them only when the task needs requirements or schedule, not by default.
+
+## Layout
+
+- `backend/` — Java 21, Spring Boot: REST API, auth and roles, incidents, rules, notifications. PostgreSQL + Flyway.
+- `cv/` — Python, FastAPI: detection (YOLO family, ONNX Runtime / OpenVINO), ByteTrack, time filter, face blur.
+- `frontend/` — React + TypeScript.
+- `ml/` — training and experiment scripts (E1–E4), configs, results tables. No datasets or weights in git.
+- `docs/` — progress, decisions, traceability, AI-use log, guideline checklist.
+- `paper/cur/` — LaTeX thesis (build with latexmk, MiKTeX). `paper/old/` — accepted BSR proposal, source material. Rules in `paper/CLAUDE.md`.
+- Services talk through RabbitMQ; files go to MinIO; everything runs with Docker Compose.
+
+Folders are created as the work reaches them. Commands are added here when each service exists.
+
+## Backend packaging (package by layer)
+
+Inside the base package of `backend/`:
+
+- `controller/` — REST controllers, only HTTP mapping, validation and calls to services.
+- `service/` — service interfaces; `service/impl/` — their implementations: business logic, the only layer that calls repositories.
+- `repository/` — repository interfaces (Spring Data); `repository/impl/` — classes only when custom repository code is needed, by analogy with services.
+- Other layers as needed in the same horizontal style: `entity/`, `dto/`, `mapper/`, `config/`, `exception/`, `messaging/`, `security/`.
+
+Controllers never call repositories directly. One interface + one `...Impl` class per service.
+
+## Rules
+
+- Every class, function and method gets a doc comment: what it does, params, return, thrown errors. Java: Javadoc `/** */`. Python: Google-style docstring. TypeScript: TSDoc `/** */`. Not needed for trivial getters/setters and generated code.
+- A feature is done when it has a test for its acceptance criterion and a row in `docs/traceability.md` (FR → component → test).
+- Server-side checks for every role restriction; a test that expects 403.
+- No secrets in git: `.env` is ignored, `.env.example` lists the keys.
+- Third-party datasets and models: record the license in `docs/decisions.md` (Ultralytics is AGPL-3.0, SH17 is non-commercial only — keep that visible).
+- Code comments, identifiers, commit messages and docs in English. Chat with the user in Russian.
+- The user makes all commits. Propose a message, never run `git commit` or `git push`.
+- Never touch `../safety-monitoring/`. Write to `../samples/` only through `/sample`.
+
+## Workflow
+
+- Start of session: `/status`. End: `/wrap`.
+- New requirement: `/feature FR-xx`. Experiment run: `/experiment E1`. Finished stage: `/sample`.
+- Thesis review: `thesis-reviewer` agent. Requirement coverage: `trace-checker` agent. Missing doc comments: `doc-checker` agent.

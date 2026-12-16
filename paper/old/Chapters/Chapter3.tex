@@ -1,0 +1,126 @@
+% Chapter 3
+
+\chapter{Methodology} % Main chapter title
+
+\label{Chapter3} % For referencing the chapter elsewhere, use \ref{Chapter3} 
+
+%----------------------------------------------------------------------------------------
+
+% Define some commands to keep the formatting separated from the content 
+
+%----------------------------------------------------------------------------------------
+
+
+\section{Data}
+
+\subsection{Image and Video Data}
+
+The models will be trained on open datasets. For the industrial item set, the Hard Hat Workers dataset with 7,041 images of heads, hard hats and people \citep{hardhatworkers} and the SH17 dataset \citep{ahmad2025sh17} will be used. For the sanitary item set (head cover, mask and gloves), SH17 and the hygiene dataset of \citet{alashrafi2025benchmarking} will be used. Class names of different datasets will be mapped to common ones, and the licence of every dataset will be checked. SH17, for example, allows only non-commercial use, which is enough for this study but not for a commercial product. Images will be split into training, validation and test sets in proportions of 70/15/15, and similar frames from the same video will be kept in the same set.
+
+Open datasets contain single images, while RQ2 needs video with known violations. Therefore, short staged recordings will be made. Few volunteers will follow written scenarios in front of two or three cameras placed at different heights and angles: working with all items, removing an item for a few seconds, staying without it for a longer time, and walking in groups or behind obstacles. The target is about three hours of video for each item set. The start and end of every violation will be annotated manually and will serve as the ground truth for alerts.
+
+\subsection{Economic Data}
+
+The economic model will use secondary data. Injury rates will be taken from the National Statistical Committee \citep{nsc_kg_sdg881}, and the numbers of accidents, compensations and fines from reports of the Ministry of Labour \citep{economistkg2025injuries, economistkg2025compensation, economistkg2025fines}. Hidden costs and the effect of monitoring will be taken as ranges from international studies \citep{hse1997costs, braunig2013rop, komaki1978behavioral, ilo_dw2_evaluation}. The cost of the system will be calculated from local prices of hardware and installation and from the time staff spend on reviewing alerts.
+
+\section{Steps}
+\subsection{Conceptual Framework}
+
+Figure~\ref{fig:framework} shows the conceptual framework of the study. Video from existing cameras is processed by a detection model, and its accuracy and speed depend on the model, the runtime, the input size and the hardware (RQ1). Tracking and the time filter turn detections into alerts, and the time threshold sets the balance between false alarms and delay (RQ2). Confirmed alerts lead to feedback to workers, which is expected to reduce violations and therefore injuries, downtime and fines. The value of this reduction is compared with the cost of the system (RQ3). Conditions such as lighting, distance, occlusion and facility type affect every step. The framework will be reviewed after the first third of data collection.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=7mm and 8mm,
+  box/.style={draw, rounded corners, align=center, text width=3.3cm, minimum height=1.4cm, font=\small},
+  arrow/.style={-{Stealth[length=2.5mm]}, thick}
+]
+\node[box] (vid) {\textbf{Video}\\ open datasets, staged recordings};
+\node[box, right=of vid] (det) {\textbf{Detection (RQ1)}\\ model, runtime, input size, CPU};
+\node[box, right=of det] (trk) {\textbf{Tracking (RQ2)}\\ tracker, time threshold $T$};
+\node[box, below=of trk] (alr) {\textbf{Alerts (RQ2)}\\ false alarms, delay, recall};
+\node[box, left=of alr] (rev) {\textbf{Response}\\ review, feedback to workers};
+\node[box, left=of rev] (out) {\textbf{Outcomes (RQ3)}\\ avoided losses vs.\ system cost};
+\node[draw, dashed, rounded corners, below=of rev, text width=11.9cm, align=center, font=\small] {Conditions: lighting, distance, occlusion, facility type};
+\draw[arrow] (vid) -- (det);
+\draw[arrow] (det) -- (trk);
+\draw[arrow] (trk) -- (alr);
+\draw[arrow] (alr) -- (rev);
+\draw[arrow] (rev) -- (out);
+\end{tikzpicture}
+\caption{Conceptual framework of the study.}
+\label{fig:framework}
+\end{figure}
+
+\subsection{Research Design}
+
+The study will follow a quantitative experimental design. RQ1 and RQ2 ask about measurable properties of the system, so they will be answered by controlled experiments in which one factor changes while the others stay fixed \citep{creswell2018research}. RQ3 cannot be tested experimentally without a partner enterprise, so it will be answered with a scenario model based on secondary data. Table~\ref{tab:rqmethods} links each research question with its data, method and metrics.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}p{1.0cm}p{3.5cm}p{4.4cm}p{3.7cm}@{}}
+\toprule
+\tabhead{RQ} & \tabhead{Data} & \tabhead{Method} & \tabhead{Metrics} \\
+\midrule
+RQ1 & Test sets of open datasets & E1: models, runtimes and input sizes compared on CPU; E3: accuracy by conditions & mAP@0.5, mAP@0.5:0.95, FPS, CPU load \\
+RQ2 & Staged recordings with annotated violations & E2: frame-by-frame detection vs.\ tracking with time filter & False alarms per hour, event recall, alert delay \\
+RQ3 & Statistics, published studies, local prices & Scenario model with sensitivity analysis & Avoided losses per year, payback period \\
+\bottomrule
+\end{tabular}
+\caption{Research questions, data, methods and metrics.}
+\label{tab:rqmethods}
+\end{table}
+
+\subsection{Detection Models and CPU Inference}
+
+Experiment E1 will compare small versions of Ultralytics YOLO \citep{jocher2023ultralytics}, YOLOX \citep{ge2021yolox} and RT-DETR \citep{zhao2024detrs}. All models will start from weights pretrained on COCO and will be fine-tuned with the same number of epochs and the same augmentations. Each trained model will be run in PyTorch, ONNX Runtime and OpenVINO, with 32-bit and 8-bit weights, at input sizes of 416 and 640 pixels. Speed will be measured on a server with 4 virtual CPUs and no GPU and on an ordinary office computer, over 1,000 frames after a warm-up. The accuracy target is mAP@0.5 of at least 0.80 for the main items (Section~\ref{sec:rq}), and speed will be considered sufficient from 10 FPS per camera. The licence of each model will also be taken into account when the final model is chosen.
+
+\subsection{Tracking and Temporal Filter}
+
+ByteTrack \citep{zhang2022bytetrack} will give each person a temporary ID. For each track, the system will check whether the required items are detected in the region of the head, body or hands. A violation will be raised when an item is missing in most frames of a sliding window for longer than a threshold $T$, and one violation of one person will create one incident. Experiment E2 will compare three variants on the staged recordings: frame-by-frame detection, where an alert is raised for every second with a missing item; tracking without the time filter; and tracking with the time filter for $T$ of 1, 2, 3 and 5 seconds. The results will show how many false alarms are removed and how much later true alarms arrive.
+
+\subsection{Experiments and Metrics}
+
+Detection will be evaluated with precision, recall, mAP@0.5 and mAP@0.5:0.95 as defined for COCO \citep{lin2014coco}. Speed will be measured as FPS and latency per frame, together with CPU load and memory use. Alerts will be compared with the annotated violations using three metrics: false alarms per hour per camera, event recall and the delay from the start of a violation to the alert. Experiment E3 will check accuracy separately for different lighting, distances and head coverings, such as caps and kalpaks, to find conditions where the system works worse.
+
+\subsection{Reliability and Validity}
+
+Reliability will be supported by fixed data splits and random seeds, the same hardware for all speed tests and repeated measurements. Training of the final models will be repeated three times, and the mean and standard deviation will be reported.  For internal validity, all variants of E2 will be tested on the same videos. External validity is limited, because staged recordings and open images differ from real factories. To reduce this problem, the test set will include images from sources not used in training, and the limitation will be stated in the results.
+
+
+\subsection{Ethical Considerations}
+
+Faces will be blurred on all stored snapshots and figures, the system will not recognise identities, and track IDs will be temporary. Open datasets will be used according to their licences. Since monitoring can cause stress the system is meant for safety only: it will not be used to measure productivity or to punish workers automatically, and every incident will be reviewed by a person.
+
+
+%----------------------------------------------------------------------------------------
+
+\section{Time Budget}
+
+The approximate schedule of the work is given in Table~\ref{tab:timebudget}.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}p{8.6cm}p{4.4cm}@{}}
+\toprule
+\tabhead{Task} & \tabhead{Period} \\
+\midrule
+1. Review of related literature & November 2026 \\
+2. Preparation of datasets and staged recordings & November -- December 2026  \\
+3. Training and comparison of models on CPU (E1) & December 2026 \\
+4. Tracking and time filter experiments (E2, E3) & February 2027 \\
+5. Economic model (RQ3) & March 2027 \\
+6. Writing the final report & April 2027 \\
+\bottomrule
+\end{tabular}
+\caption{Time budget of the study.}
+\label{tab:timebudget}
+\end{table}
+
+%----------------------------------------------------------------------------------------
+
+\section{Summary}
+
+This chapter described the data and methods of the study. Detection models will be trained on open datasets and compared on CPU hardware, tracking and the time filter will be tested on staged recordings, and the economic effect will be estimated with a scenario model based on public data. According to the time budget, the work will be completed by May 2027.

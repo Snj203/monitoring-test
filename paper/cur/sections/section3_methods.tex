@@ -1,0 +1,58 @@
+% !TeX root = ../main.tex
+% =====================================================================
+% Section 3: Methods & Material -- 6-11 pages
+% Guideline: system architecture, infrastructure (facilities), MVP, budget/resources (funds).
+% Appendix 1 s.5-7: diagrams matching the implementation (context, container, component,
+% sequence, state, deployment), technology choice vs alternatives, data and interfaces,
+% UI flows, security threats and controls, privacy and ethics, accessibility.
+% Plan: z/ext_plan_eng.md s.6-11, s.13. Decisions: docs/decisions.md.
+% =====================================================================
+
+\chapter{Methods and Material}
+\label{ch:methods}
+
+\section{System Architecture}
+\label{sec:architecture}
+% TODO: C4 context and container diagrams (figures/), main components and their links.
+% Reuse: old/Chapters/Chapter1.tex -- How the System Works (fig:pipeline);
+% old/Chapters/Chapter3.tex -- Conceptual Framework (fig:framework).
+
+\subsection{Main Workflow}
+% TODO: sequence diagram "violation in frame -> incident -> notification -> confirmation".
+
+\subsection{Incident Life Cycle}
+% TODO: state diagram New -> Confirmed -> Closed / False alarm.
+
+\section{Technology Selection}
+\label{sec:technology}
+% TODO (author): table component / choice / alternatives / project-specific reason.
+
+\section{Data Model and Interfaces}
+\label{sec:data}
+% TODO: ER diagram, migrations and indexes; REST (OpenAPI), WebSocket, RabbitMQ messages (AsyncAPI).
+
+\section{Datasets and Detection Models}
+\label{sec:models}
+% TODO (author): Hard Hat Workers, SH17, hygiene dataset; staged recordings; licenses;
+% models and CPU runtimes compared in E1; tracking and time filter (E2).
+% Reuse: old/Chapters/Chapter3.tex -- Data, Detection Models and CPU Inference,
+% Tracking and Temporal Filter, Experiments and Metrics.
+
+\section{Evaluation Methodology}
+\label{sec:evaluation}
+% TODO (author): experiments E1-E5 and economic model M1: question, variables, metrics, data.
+% Reuse: old/Chapters/Chapter3.tex -- Research Design (tab:rqmethods), Reliability and Validity.
+
+\section{Security, Privacy and Ethics}
+\label{sec:security}
+% TODO (author): threat/control table; personal data (what, why, legal basis -- Digital Code of KR,
+% retention, deletion, face blurring); bias; human decision; consent; accessibility.
+% Reuse: old/Chapters/Chapter3.tex -- Ethical Considerations.
+
+\section{Minimum Viable Product}
+\label{sec:mvp}
+% TODO (author): what the MVP does at the 1st pre-defense, screenshots.
+
+\section{Facilities and Budget}
+\label{sec:budget}
+% TODO: hardware and services used (facilities); cost table (funds); implementation cost for an enterprise.

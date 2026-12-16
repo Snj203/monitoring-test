@@ -1,0 +1,64 @@
+# Secrets
+.env
+*.env.local
+
+# Data, weights, media
+/datasets/
+ml/datasets/
+/data/
+ml/data/
+*.pt
+*.onnx
+*.engine
+*.mp4
+*.avi
+*.mov
+runs/
+ml/experiments/*/results/raw/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Java
+target/
+*.class
+.gradle/
+build/
+
+# Node
+node_modules/
+dist/
+coverage/
+
+# LaTeX build files
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.lot
+*.log
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+*.xdv
+*-blx.bib
+paper/*/main.pdf
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Claude Code local settings
+.claude/settings.local.json
+CLAUDE.local.md
