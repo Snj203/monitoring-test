@@ -5,7 +5,7 @@ description: End-of-session wrap-up - update docs/progress.md, check traceabilit
 
 1. Look at the work of this session: `git status --short`, `git diff --stat`, and the conversation.
 2. Get the other machine's latest work before writing shared files: `git pull --rebase --autostash`. If it reports a conflict, stop and tell the user; do not resolve it silently.
-3. Add an entry at the top of `docs/progress.md`. The heading names the machine (`pc` or `laptop`, from the hardware in the context or ask the user), so `/status` on each machine reads its own "Next":
+3. Add an entry at the top of `docs/progress.md`. The heading names the machine (`pc` or `laptop`, from the hardware in the context or ask the user), so `/sync-check` on each machine reads its own "Next":
 
    ```markdown
    ## YYYY-MM-DD · pc|laptop

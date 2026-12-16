@@ -43,11 +43,15 @@ def git(repo: Path, *args: str) -> str:
     return result.stdout.rstrip("\n")
 
 
+# Working notes between the laptop and PC sessions; they never go into samples or the final repository.
+EXCLUDED = {"talk.md", "split.md"}
+
+
 def repo_files(repo: Path) -> list[str]:
     """List files that belong to the project snapshot.
 
     Tracked files plus untracked files that are not ignored by ``.gitignore``.
-    Files deleted from the working tree are skipped.
+    Files deleted from the working tree and files in ``EXCLUDED`` are skipped.
 
     Args:
         repo: Repository root.
@@ -57,7 +61,7 @@ def repo_files(repo: Path) -> list[str]:
     """
     out = git(repo, "ls-files", "--cached", "--others", "--exclude-standard", "-z")
     paths = {p for p in out.split("\0") if p}
-    return sorted(p for p in paths if (repo / p).is_file())
+    return sorted(p for p in paths if p not in EXCLUDED and (repo / p).is_file())
 
 
 def next_sample_number(samples_dir: Path) -> int:

@@ -1,6 +1,6 @@
 ---
-name: status
-description: Start-of-session summary - where the project stands and what to do next. Use when the user types /status or asks "где мы", "что дальше", "что делаем сегодня".
+name: sync-check
+description: Start-of-session summary - where the project stands and what to do next. Use when the user types /sync-check or asks "где мы", "что дальше", "что делаем сегодня".
 ---
 
 1. Read `docs/progress.md`: the last entry for this machine (heading `· pc` or `· laptop`) and its "Next"; skim the other machine's last entry.

@@ -1,6 +1,12 @@
 # Progress
 
-Newest entry on top. Written by `/wrap` at the end of each session, read by `/status` at the start.
+Newest entry on top. Written by `/wrap` at the end of each session, read by `/sync-check` at the start.
+
+## 2026-12-16 · laptop
+- Done: skeleton and MVP for FR-01–FR-03. Backend (Spring Boot 4.2): upload with format check → MinIO → `video.jobs`, events from `video.events`, result API; 13 tests with Testcontainers. CV (FastAPI, ONNX Runtime): detection, violation intervals, snapshots, `detections.json`, queue worker; 19 tests. Frontend (React + Vite): upload, list, result page with boxes and click-to-jump; 10 tests. Docker Compose (infra by default, `--profile app` = whole system), CI workflow. Whole path checked in Compose with a stub model.
+- Also: `/status` → `/sync-check`; samples exclude `talk.md`/`split.md`; `split.md` describes how to split this work into 9 commits and 4 samples.
+- Problems / open: no real model yet (stub `ml/weights/fake-smoke.onnx`); CI not run on GitHub; test video was mp4v (browsers need H.264), so the UI was checked by API calls, not visually; official `minio/minio` image gone → Chainguard build; local PostgreSQL on 5432 → Compose uses 5433.
+- Next: user commits by `split.md` and pushes, makes samples. PC: train YOLO11n/v8n on Hard Hat Workers, export `ppe.onnx` (see `talk.md`). Laptop: run a 1-min 720p phone video with the real model (NFR-05), screenshots for slides, then FR-04 (ByteTrack + time filter).
 
 ## 2026-12-16 (end of the long planning session)
 - Done: plans rebuilt for the pre-defense (`z/exec_plan_ru.md`); work structure (CLAUDE.md, agents, skills incl. `/sample`, docs); thesis skeleton in `paper/cur/` builds locally (MiKTeX + latexmk + LaTeX Workshop); supervisor/department are placeholders.

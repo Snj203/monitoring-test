@@ -1,0 +1,48 @@
+spring:
+  application:
+    name: monitoring-backend
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/monitoring}
+    username: ${DB_USER:monitoring}
+    password: ${DB_PASSWORD:monitoring}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:monitoring}
+    password: ${RABBITMQ_PASSWORD:monitoring}
+    listener:
+      simple:
+        default-requeue-rejected: false
+  servlet:
+    multipart:
+      max-file-size: ${UPLOAD_MAX_SIZE:500MB}
+      max-request-size: ${UPLOAD_MAX_SIZE:500MB}
+
+server:
+  port: ${BACKEND_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+app:
+  storage:
+    endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
+    public-endpoint: ${MINIO_PUBLIC_ENDPOINT:http://localhost:9000}
+    access-key: ${MINIO_ACCESS_KEY:monitoring}
+    secret-key: ${MINIO_SECRET_KEY:monitoring-secret}
+    bucket: ${MINIO_BUCKET:monitoring}
+    presigned-url-ttl: ${MINIO_PRESIGNED_TTL:1h}
+  messaging:
+    jobs-queue: ${QUEUE_VIDEO_JOBS:video.jobs}
+    events-queue: ${QUEUE_VIDEO_EVENTS:video.events}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}

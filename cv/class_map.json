@@ -1,0 +1,10 @@
+{
+  "_comment": "Model class name -> violation type. Classes not listed are drawn but never create a violation. Names are matched case-insensitively.",
+  "head": "NO_HARDHAT",
+  "no-hardhat": "NO_HARDHAT",
+  "no_hardhat": "NO_HARDHAT",
+  "no-helmet": "NO_HARDHAT",
+  "no-safety vest": "NO_VEST",
+  "no_vest": "NO_VEST",
+  "no-vest": "NO_VEST"
+}

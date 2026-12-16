@@ -8,9 +8,9 @@ Update the row when a feature is finished (`/feature`, `/wrap`). Checked by the 
 
 | ID | Short name | Component | Code | Test | Evaluation | Status |
 |---|---|---|---|---|---|---|
-| FR-01 | Video upload, async processing | backend, cv, RabbitMQ, MinIO | | | NFR-05 | — |
-| FR-02 | Detection: industrial / sanitary sets | cv | | | E1, E3 | — |
-| FR-03 | Result view with boxes and violations | frontend, backend | | | | — |
+| FR-01 | Video upload, async processing | backend, cv, RabbitMQ, MinIO | `VideoJobController`, `VideoJobServiceImpl`, `VideoFileValidator`, `cv/app/worker.py`, `cv/app/jobs.py`, `UploadForm.tsx` | `VideoJobFlowIntegrationTest`, `VideoFileValidatorTest`, `VideoJobStatusTest`, `cv/tests/test_jobs.py`, `UploadForm.test.tsx` | NFR-05 | wip (1-min 720p check with a real model pending) |
+| FR-02 | Detection: industrial / sanitary sets | cv | `cv/app/detector.py` (ONNX Runtime), `cv/app/violations.py`, `cv/class_map.json` | `cv/tests/test_detector.py`, `test_violations.py`, `test_processor.py` | E1, E3 | wip (pipeline done; trained model from PC pending) |
+| FR-03 | Result view with boxes and violations | frontend, backend | `VideoResultPage.tsx`, `VideoPlayer.tsx`, `ViolationList.tsx`, `GET /api/videos/{id}`, `/detections` | `VideoResultPage.test.tsx` (click → `currentTime`), `VideoJobFlowIntegrationTest` | | done |
 | FR-04 | Tracking + time threshold | cv | | | E2 | — |
 | FR-05 | Login, roles, server-side checks | backend | | | | — |
 | FR-06 | User management | backend, frontend | | | | — |
