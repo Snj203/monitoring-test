@@ -13,13 +13,13 @@ Format:
 ```
 
 ## 2026-12-16 — Repository layout, build tools, Compose modes
-- Context: monorepo for three services + ML; short time to the pre-defense; dev on a laptop (32 GB RAM, i5-1235U), training on a PC (GTX 1650 Super).
+- Context: monorepo for three services + ML; short time to the pre-defense; dev on a laptop (24 GB RAM, i5-1235U), training on a PC (GTX 1650 Super).
 - Chosen: `backend/` (Maven, not Gradle — user's preference), `cv/`, `frontend/` (Vite), `ml/`, `infra/`, one `docker-compose.yml`. Default `docker compose up` = infrastructure only, services from the IDE for fast debugging; profile `app` = full system for demo and reproducibility (NFR-11). Backend packaging by layer: controller / service + service/impl / repository (+ repository/impl when needed).
 - Consequences: two run modes must both stay working; CI builds every service.
 
 ## 2026-12-16 — Hardware roles
 - PC (i5-9400F, no AVX-VNNI, 16 GB, GTX 1650 Super): training (CUDA), overnight runs, E1 stand "cheap old server".
-- Laptop (i5-1235U with AVX-VNNI, Iris Xe, 32 GB): development with full Compose stack, second E1 stand (INT8 gain, OpenVINO on iGPU). U-series throttles: measure on mains power, max performance mode, and record it.
+- Laptop (i5-1235U with AVX-VNNI, Iris Xe, 24 GB): development with full Compose stack, second E1 stand (INT8 gain, OpenVINO on iGPU). U-series throttles: measure on mains power, max performance mode, and record it.
 
 ## 2026-11-19 — Initial stack (from the project plan)
 - Context: CPU-only on-premise system, async video processing, roles and incidents, thesis category Full-Stack.

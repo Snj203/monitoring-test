@@ -36,13 +36,13 @@ Controllers never call repositories directly. One interface + one `...Impl` clas
 - Server-side checks for every role restriction; a test that expects 403.
 - No secrets in git: `.env` is ignored, `.env.example` lists the keys.
 - Third-party datasets and models: record the license in `docs/decisions.md` (Ultralytics is AGPL-3.0, SH17 is non-commercial only — keep that visible).
-- Code comments, identifiers, commit messages and docs in English. Chat with the user in Russian.
+- Code comments, identifiers, commit messages and docs in English (except `talk.md`, the Russian board between machines). Chat with the user in Russian.
 - The user makes all commits. Propose a message, never run `git commit` or `git push`.
 - Never touch `../safety-monitoring/`. Write to `../samples/` only through `/sample`.
 
 ## Workflow
 
 - Start of session: `/status`. End: `/wrap`.
-- Work happens on two machines (laptop: services, Compose, CI; PC: `ml/` training and experiments, thesis build) in separate Claude sessions. They share state only through files: `../../z/talk.md` is the board between them (tasks, handoffs, log). Weights go to `ml/weights/` (ignored), moved by hand.
+- Work happens on two machines (laptop: services, Compose, CI; PC: `ml/` training and experiments, thesis build) in separate Claude sessions. They share state only through files: `talk.md` (repo root, in Russian, synced through git) is the board between them (tasks, handoffs, log). Weights go to `ml/weights/` (ignored), moved by hand.
 - New requirement: `/feature FR-xx`. Experiment run: `/experiment E1`. Finished stage: `/sample`.
 - Thesis review: `thesis-reviewer` agent. Requirement coverage: `trace-checker` agent. Missing doc comments: `doc-checker` agent.
