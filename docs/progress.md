@@ -2,6 +2,13 @@
 
 Newest entry on top. Written by `/wrap` at the end of each session, read by `/sync-check` at the start.
 
+## 2026-12-17 · laptop
+- Done: samples 1–4 in `../samples/` built from `b298001` + files of `dbb7769` by `split.md`, each checked (backend 13 tests, cv 19, frontend 10 + lint + build); `INDEX.md` source column fixed. ffmpeg 9.1 installed (winget, libx264).
+- Done: demo video `data/videos/demo-60s-720p.mp4` (4 Pexels clips, sources and license in `docs/decisions.md`); full run in Compose with the final `ppe.onnx`: 60 s 720p in 24.4 s → NFR-05 done in `docs/traceability.md`; 4 violations, none on the control clip. UI checked by eye via headless Chrome; screenshots in `data/screenshots/` (not in git).
+- Done: merge conflict in `talk.md` (both machines added lines) resolved; `ppe.onnx` and `ppe-416.onnx` are on the laptop and checked.
+- Problems / open: model findings handed to the PC (turbans/caps → `helmet`, `head`+`helmet` on one head because NMS is per class — fix deferred by the user, small heads in crowds missed). CI not checked: repo is private and `gh` is not installed — the user looks at Actions or installs `gh`. Old `smoke.mp4` jobs still in the DB (clean before slide screenshots?). Compose stopped.
+- Next: laptop benchmark from `ml/`: `../cv/.venv/Scripts/python bench.py weights/ppe.onnx weights/ppe-416.onnx --machine laptop --threads 0 1 4 6 8 --runs 1000` (Compose off) → `ml/results/bench_laptop.csv`; then decide ONNX Runtime threads in `cv/`. Then FR-04: ByteTrack from `supervision` (MIT) on head/helmet boxes, time filter T configurable (default 2 s), record in `decisions.md`. 20.12 demo stabilisation + backup recording, 21.12 slides draft.
+
 ## 2026-12-17 · pc (2)
 - Done: `ml/bench.py` + CPU benchmark on i5-9400F with accuracy at 640/416 (`ml/results/bench_pc.md`): 640 — 34 ms, mAP50 0.973; 416 — 13 ms, mAP50 0.961; all 6 threads give a p95 tail (65 ms), 5 threads remove it. `ml/weights/ppe-416.onnx` exported.
 - Done: 8 diagrams for Section 3 and slides in `docs/diagrams/` (TikZ; PDF + PNG in `out/`): C4 context/container, sequence MVP and target, incident and job states, ER (MVP + target schema, approved), deployment.
