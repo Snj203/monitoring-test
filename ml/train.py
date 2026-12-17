@@ -4,7 +4,7 @@ Runs natively on the PC (CUDA). Datasets live in ``ml/datasets/`` and
 weights go to ``ml/weights/``; both are ignored by git.
 
 Example:
-    .venv/Scripts/python.exe train.py --data datasets/hard-hat-workers --epochs 100
+    .venv/Scripts/python.exe train.py --data datasets/hhw-head-helmet --time 10
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ def parse_args() -> argparse.Namespace:
     """Read command-line options.
 
     Returns:
-        Parsed options: dataset folder, model, epochs, image size, batch, name.
+        Parsed options: dataset folder, model, epochs, time budget, image size, batch, name.
     """
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--data", type=Path, required=True,
@@ -31,7 +31,10 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--model", default="yolo11n.pt", help="Pretrained checkpoint to start from.")
     p.add_argument("--epochs", type=int, default=100)
     p.add_argument("--imgsz", type=int, default=640)
-    p.add_argument("--batch", type=int, default=16, help="16 fits a nano model in 4 GB VRAM.")
+    p.add_argument("--batch", type=int, default=8,
+                   help="8 for a nano model on a 4 GB GPU; 16 spills into shared memory and is ~5x slower.")
+    p.add_argument("--time", type=float, default=None,
+                   help="Training budget in hours; overrides --epochs and fits the LR schedule to it.")
     p.add_argument("--patience", type=int, default=20, help="Stop after N epochs without val gain.")
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--name", default=None, help="Run name; default is <dataset>-<model>.")
@@ -83,6 +86,8 @@ def main() -> None:
         imgsz=args.imgsz,
         batch=args.batch,
         patience=args.patience,
+        time=args.time,
+        cache="ram",
         workers=args.workers,
         device=0,
         project=str(ML_DIR / "runs"),

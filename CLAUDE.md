@@ -24,6 +24,7 @@ Folders are created as the work reaches them.
 - Backend (`backend/`): `./mvnw spring-boot:run` (needs the infrastructure), `./mvnw test` (Testcontainers, Docker must run).
 - CV (`cv/`): venv in `cv/.venv` (Python 3.12, `py -3.12 -m venv .venv`, `pip install -e ".[dev]"`). Run: `.venv/Scripts/python -m uvicorn app.main:app --port 8000`; tests `.venv/Scripts/python -m pytest -q`; lint `.venv/Scripts/ruff check .`. Model: `MODEL_PATH` (default `../ml/weights/ppe.onnx`).
 - Frontend (`frontend/`): `npm run dev` (proxy `/api` → :8080), `npm test`, `npm run lint`, `npm run build`.
+- ML (`ml/`, PC only): venv `ml/.venv` via uv (setup in `ml/requirements.txt`; `py -3.12` does not see the uv Python). Dataset subset: `.venv/Scripts/python.exe prepare_dataset.py datasets/hard-hat-workers datasets/hhw-head-helmet --keep head helmet`. Train + export: `.venv/Scripts/python.exe train.py --data datasets/hhw-head-helmet --time 10 --name hhw-yolo11n` (batch 8 on the 4 GB GPU; long runs as a detached process, only when the user asks).
 
 ## Backend packaging (package by layer)
 

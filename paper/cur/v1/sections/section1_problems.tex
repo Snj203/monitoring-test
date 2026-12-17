@@ -1,0 +1,163 @@
+% !TeX root = ../main.tex
+% =====================================================================
+% Section 1: Problems -- 3-4 pages
+% Guideline: problem statement, market research, literature/analog review.
+% Appendix 1 s.3: context, stakeholders, significance, scope, constraints, contribution;
+% a synthesis of literature, not a catalogue of technologies; gaps that justify the design.
+% =====================================================================
+
+\chapter{Problems}
+\label{ch:problems}
+
+\section{Problem Statement}
+\label{sec:problem}
+
+Occupational injuries and hygiene violations remain critical operational risks across industrial and food-processing enterprises. Globally, approximately 3 million workers die annually from work-related accidents and diseases, while another 395 million suffer non-fatal injuries \citep{ilo2023nearly}. In the Kyrgyz Republic, 135 workplace injuries were recorded between January and September 2025, resulting in 51 fatalities, whereas state labor inspectors conducted only 935 inspections nationwide over the same period \citep{economistkg2025injuries}. In food processing and agro-industrial facilities, non-compliance with sanitary rules—such as missing head covers, masks, or gloves—creates additional risks of product contamination, batch recalls, and regulatory fines.
+
+Despite widespread installation of CCTV infrastructure, continuous manual monitoring of video feeds is rarely practiced. Human operators cannot reliably watch dozens of camera streams simultaneously, and scheduled safety or sanitary audits capture only brief snapshots of daily operations. Consequently, violations of personal protective equipment (PPE) and hygiene rules go unnoticed until an incident or contamination event occurs.
+
+Existing automated video analytics systems address continuous monitoring in large enterprises, yet they remain poorly suited for small and medium-sized enterprises (SMEs) in Kyrgyzstan. Most academic prototypes rely on discrete graphics processing units (GPUs) and evaluate frame-level detection accuracy rather than alert reliability, while commercial platforms depend on costly cloud subscriptions, specialized hardware, or external servers that conflict with local infrastructure and data privacy constraints.
+
+\section{Market Research}
+\label{sec:market}
+
+The primary target market in the Kyrgyz Republic consists of small and medium-sized enterprises in construction, manufacturing, workshops, logistics, and food production that already operate standard IP or CCTV cameras but lack dedicated AI infrastructure. Table~\ref{tab:settings} summarizes the four target facility types, required equipment sets, and primary operational risks addressed by the system.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}p{4.0cm}p{3.6cm}p{4.8cm}@{}}
+\toprule
+\tabhead{Facility type} & \tabhead{Items checked} & \tabhead{Main risk} \\
+\midrule
+Construction, mining & hard hat, vest & falling objects, vehicles \\
+Manufacturing plants & hard hat, vest & injuries, stopped lines \\
+Warehouses, logistics & vest & collisions with forklifts \\
+Food processing, agro-industry & head cover, mask, gloves & contaminated products, recalls, fines \\
+\bottomrule
+\end{tabular}
+\caption{Facility types and equipment rules covered by the study.}
+\label{tab:settings}
+\end{table}
+
+Within these organizations, adoption depends on meeting the practical needs of key stakeholder groups (Table~\ref{tab:users}). Workers appearing in camera frames are not direct system users, but automated face blurring and local data storage are required to preserve privacy and prevent workplace resistance.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}p{3.4cm}p{4.3cm}p{4.7cm}@{}}
+\toprule
+\tabhead{User} & \tabhead{Uses the system to} & \tabhead{Benefit} \\
+\midrule
+OSH engineer & receive alerts, review incidents & identifies PPE violations in seconds \\
+Sanitary control staff & monitor hygiene zones & prevents contamination and batch recalls \\
+Site manager & view dashboard and reports & pinpoints high-risk zones and recurring patterns \\
+IT administrator & install and connect cameras & deploys on existing CPU servers without GPUs or cloud \\
+\bottomrule
+\end{tabular}
+\caption{Target stakeholders and system benefits.}
+\label{tab:users}
+\end{table}
+
+Currently, enterprises in Kyrgyzstan rely almost exclusively on manual walkthroughs, paper checklists, and post-incident review of recorded footage. For an automated solution to be viable in this segment, it must satisfy four constraints:
+\begin{itemize}
+  \item \textbf{Hardware compatibility:} execution on standard enterprise CPU servers using existing camera streams, without purchasing GPUs or replacing cameras.
+  \item \textbf{Data privacy and localization:} on-premise video processing with automatic face blurring on saved incident snapshots, keeping all footage inside the enterprise network.
+  \item \textbf{Low alert fatigue:} temporal filtering and person tracking to suppress brief false positives so safety and sanitary staff do not ignore notifications.
+  \item \textbf{Economic justification:} low deployment cost relative to avoided direct and indirect losses, aligning with international estimates showing an average return on prevention of 2.2 units per unit invested in occupational safety \citep{braunig2013rop}.
+\end{itemize}
+
+\section{Existing Solutions}
+\label{sec:analogs}
+
+Commercial video analytics platforms for workplace safety exist, but most target large enterprises or rely on specialized hardware and cloud components. Intenseye offers a per-camera subscription and runs inference on its own on-site devices \citep{intenseye2026ppe}. Protex AI processes video on an edge device on site while sending event metadata and short clips to a cloud platform, with configurable face blurring \citep{protex2026privacy}. Similarly, viAct runs models on an on-site device and transmits event clips and metadata to a cloud dashboard \citep{viact2026edge}. For these commercial systems, pricing is typically not public, and reported incident reductions come primarily from vendor materials rather than independent evaluations.
+
+Camera-integrated and cloud vision options also have practical trade-offs. Hikvision DeepinView cameras support hard hat detection as one of several switchable algorithms executed on the camera \citep{hikvision2020deepinview}, requiring dedicated smart cameras and running one analytical task per camera at a time. Cloud APIs such as Amazon Rekognition detect whether body parts (face, hand, head) are covered rather than classifying specific items, and require sending image frames outside the organization \citep{aws2026ppe}.
+
+In Kyrgyzstan, Smart Technologies offers occupational safety monitoring based on LoRaWAN wearables and beacons that track location, falls, impacts, and protective clothing or hard hat status \citep{smartnet2023safety}, but this requires issuing hardware to every worker and does not leverage existing cameras. Meanwhile, open-source repositories on GitHub provide ready-made PPE detectors, yet they generally stop at frame-level inference without zone rules, incident lifecycles, human review, or local-language workflows.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}p{2.7cm}p{1.4cm}p{1.2cm}p{1.6cm}p{1.9cm}p{1.7cm}p{1.3cm}@{}}
+\toprule
+\tabhead{Solution} & \tabhead{On-prem} & \tabhead{No GPU} & \tabhead{Price} & \tabhead{Rules / UI} & \tabhead{Privacy} & \tabhead{KG/RU} \\
+\midrule
+Intenseye & Partial & No (own HW) & Subscr. (hidden) & Full & Vendor-managed & No \\
+Protex AI & Hybrid & No (edge HW) & Hidden & Full & Face blur option & No \\
+viAct & Hybrid & No (edge HW) & Hidden & Full & Cloud clips & No \\
+Hikvision DeepinView & Yes & AI camera & Per camera & Basic alerts & Local & No \\
+Amazon Rekognition & No (cloud) & N/A (API) & Pay-per-use & API only & Leaves network & No \\
+Smart Tech. (KR) & Yes & No video & Per worker & LoRaWAN alerts & No cameras & Yes \\
+Open-source GitHub & Yes & Varies & Free & Detector only & Local & No \\
+\midrule
+This study & Yes & Yes (CPU) & Open / low & Full + review & Local + blur & Yes \\
+\bottomrule
+\end{tabular}
+\caption{Comparison of existing solutions across deployment, privacy, and localization criteria.}
+\label{tab:solutions}
+\end{table}
+
+\section{Literature Review}
+\label{sec:literature}
+
+\subsection{PPE Detection in Construction and Industry}
+Most computer vision studies on personal protective equipment focus on construction sites. Early and benchmark works explored two-stage and one-stage detectors as well as specialized datasets: \citet{fang2018detecting} trained Faster R-CNN on over 100,000 surveillance frames from 25 construction sites to detect workers without hard hats, \citet{wu2019automatic} introduced GDUT-HWD with colour-labelled hard hats, \citet{nath2020deep} evaluated YOLOv3 variants (up to 72.3\% mAP at 11 FPS), and \citet{wang2021fast} compared eight YOLO models on the CHV dataset (with YOLOv5x reaching 86.55\% mAP and YOLOv5s offering higher speed). Later studies expanded beyond raw detection toward alerts, worker identity, or edge cameras, including \citet{delhi2020detection} (YOLOv3 with alarms and reporting), \citet{cheng2022vision} (PPE classification paired with worker re-identification), and \citet{sanjeewani2024realtime} (SSD MobileNet V2 on edge cameras).
+
+Industrial and controlled-environment studies are less common and often target specific checkpoints or multi-class sets. \citet{vukicevic2022generic} combined pose estimation with per-region MobileNetV2 classifiers across 18 PPE categories (0.95 accuracy on 12,893 images using a dual-GPU workstation), while \citet{fan2025enhancing} applied YOLOv5s at a biosafety check station on an RTX 4090 GPU. Both works focus on entry or checkpoint inspection rather than continuous monitoring across a work zone, and highlight computational cost and privacy constraints. For manufacturing and multi-item settings, SH17 provides 8,099 annotated images across 17 classes including gloves, masks, and medical suits \citep{ahmad2025sh17}, while \citet{chumakov2024application} examined YOLOv8-based safety monitoring in industrial production.
+
+\subsection{Hygiene Compliance in Food Production}
+Sanitary and hygiene items receive less attention in the literature than construction PPE. \citet{guo2022behavior} paired YOLOv5l with DeepSort to monitor kitchen workers, reporting 95.32\% time-constrained accuracy for hats and 96.32\% for masks. More recently, \citet{alashrafi2025benchmarking} benchmarked nano YOLO models across 31,371 public images covering gloves, masks, and hairnets—including missing and improperly worn items—reaching up to 85.7\% mAP@0.5, though without evaluating deployment on target hardware.
+
+\subsection{Object Detection on CPU and Runtime Trade-offs}
+Although lightweight architectures such as nano/small YOLO variants and MobileNet backbones are widely discussed for efficiency, reported benchmarks are frequently collected on GPUs or dedicated edge accelerators. In industrial and SME settings where discrete GPUs are unavailable, practical viability depends not only on compact model architecture and input resolution, but also on CPU inference runtimes (such as ONNX Runtime and OpenVINO), quantization trade-offs (FP32 vs.\ INT8), and sustained throughput on standard server CPUs.
+
+\subsection{Tracking and Temporal Filtering Against False Alarms}
+Single-frame predictions are sensitive to occlusion, motion blur, and transient misclassifications. \citet{vukicevic2022generic} note that single-frame decisions are unreliable and advocate analysing frame sequences, while \citet{cheng2022vision} and \citet{guo2022behavior} incorporate tracking or temporal constraints to tie compliance to individuals or time windows. In warehouses and shared work areas, tracking moving actors and equipment is also critical, as illustrated by \citet{fouzia2019tracking} using Faster R-CNN and tracking for forklifts and pedestrians. However, literature rarely quantifies the direct operational trade-off between suppressing false alerts and delaying true violation notifications.
+
+\subsection{Economics of Occupational Safety and Worker Acceptance}
+Economic evidence underscores the scale of workplace losses and the potential return on prevention. The ILO estimated the cost of work-related injuries and illnesses at 3.94\% of global GDP \citep{ilo2017coalition}, and a cross-country study of 337 companies across 19 countries reported an average return of 2.2 units per unit invested in prevention \citep{braunig2013rop}. In Kyrgyzstan, compensation paid to injured workers exceeded 39 million soms in Q1 2025 alone—more than triple the level of the previous year \citep{economistkg2025compensation}—though international return ratios represent indicative ranges rather than direct measurements for local SMEs.
+
+At the same time, monitoring affects workers psychologically and organizationally. A meta-analysis on electronic performance monitoring shows it can increase stress, while transparent, purpose-driven, less intrusive monitoring supports more positive attitudes \citep{ravid2023meta}. Interviews with 12 food-sector representatives similarly indicate that AI hand-hygiene monitoring is viewed more favourably when used for training and positive reinforcement rather than punitive surveillance \citep{evans2023attitudes}.
+
+\section{Research Gap and Innovation}
+\label{sec:gap}
+
+Synthesising existing solutions and prior studies (summarised in Table~\ref{tab:related}) reveals three main gaps relevant to this research:
+\begin{enumerate}
+  \item \textbf{CPU feasibility vs.\ GPU-centric evaluation:} Prior studies mostly benchmark models on GPUs or specialized edge hardware and rarely verify whether lightweight detectors meet accuracy and real-time throughput targets on ordinary CPUs using existing cameras.
+  \item \textbf{Alert reliability and latency vs.\ frame metrics:} Most works report image-level detection metrics rather than end-to-end alert quality—specifically how tracking and temporal filtering reduce false alarms per hour and how much alert delay they introduce.
+  \item \textbf{Economic estimates for local SMEs:} Economic evaluations for Kyrgyzstan and Central Asia are lacking, and existing global ratios require adaptation to local cost structures and scenario ranges. In addition, food hygiene and warehouse contexts remain under-represented compared to construction.
+\end{enumerate}
+
+The innovation of this project lies in addressing these gaps simultaneously for enterprises in the Kyrgyz Republic through: (1) a CPU-only inference pipeline operating on existing camera streams; (2) configurable support for two distinct rule sets (industrial PPE and food-production hygiene); (3) localized Kyrgyz and Russian user interfaces; (4) privacy-by-design architecture with on-premise processing, automatic face blurring, and human incident review; and (5) empirical measurement of false-alarm reduction alongside a scenario-based economic estimate.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}p{3.4cm}p{2.3cm}p{4.0cm}p{3.0cm}@{}}
+\toprule
+\tabhead{Study} & \tabhead{Setting} & \tabhead{Approach} & \tabhead{Evaluated} \\
+\midrule
+\citet{fang2018detecting} & Construction & Faster R-CNN on surveillance video & Precision, recall \\
+\citet{wu2019automatic} & Construction & Hard hats by colour, GDUT-HWD dataset & mAP \\
+\citet{nath2020deep} & Construction & Three YOLOv3-based approaches & mAP, FPS \\
+\citet{delhi2020detection} & Construction & YOLOv3 with alarms and reports & Detection accuracy \\
+\citet{wang2021fast} & Construction & Eight YOLO models, CHV dataset & mAP, FPS on GPU \\
+\citet{cheng2022vision} & Construction & PPE classification, worker re-identification & Compliance per worker \\
+\citet{sanjeewani2024realtime} & Construction & SSD MobileNet V2 on AI edge cameras & Detection, computational cost \\
+\citet{balakreshnan2020ppe} & Learning factory & AI cameras with Azure Custom Vision & Precision for safety glasses \\
+\citet{vukicevic2022generic} & Various industries & Pose estimation and classifiers, 18 PPE types & Accuracy, precision, recall, F1 \\
+\citet{fan2025enhancing} & Biosafety laboratory & YOLOv5s at a check station & Accuracy, recall \\
+\citet{ahmad2025sh17} & Manufacturing & SH17 dataset, 17 classes & mAP \\
+\citet{guo2022behavior} & Kitchens & YOLOv5l and DeepSort & Time-constrained accuracy \\
+\citet{alashrafi2025benchmarking} & Food, kitchens & Nano YOLO models, hygiene items & mAP, FPS on GPU \\
+\citet{fouzia2019tracking} & Warehouses & Faster R-CNN, forklifts and pedestrians & Detection, tracking \\
+\citet{evans2023attitudes} & Food sector & Interviews with 12 companies & Attitudes to AI monitoring \\
+\midrule
+This study & Four facility types & Small detectors on CPU, tracking, time filter & mAP, FPS on CPU, false alarms, delay, losses \\
+\bottomrule
+\end{tabular}
+\caption{Summary of related studies.}
+\label{tab:related}
+\end{table}

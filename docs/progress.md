@@ -2,6 +2,11 @@
 
 Newest entry on top. Written by `/wrap` at the end of each session, read by `/sync-check` at the start.
 
+## 2026-12-16 · pc
+- Done: ML environment `ml/.venv` (Python 3.12 via uv, torch 2.11 CUDA, ultralytics 8.4), `ml/requirements.txt`. Hard Hat Workers v10 reduced to `head`/`helmet` (`ml/prepare_dataset.py`). `ml/train.py` (train → test val → ONNX → `ml/weights/`) checked with one epoch: test mAP50 0.868; interim `ml/weights/ppe.onnx` for the laptop. Board moved to `talk.md` in the repo, `/wrap` pulls first and tags machines; laptop RAM fixed to 24 GB. Docker and MiKTeX present on the PC.
+- Problems / open: batch 16 overflows 4 GB VRAM (11.5 min/epoch) → batch 8 + RAM cache. Overnight training postponed until the user says. Untracked `paper/cur/v1/` is the user's, not touched.
+- Next: `ml/bench.py` (CPU speed of `ppe.onnx`, 640/416) → table for the research slide; Section 1 draft; overnight training when the user starts it. Details in `talk.md`.
+
 ## 2026-12-16 · laptop
 - Done: skeleton and MVP for FR-01–FR-03. Backend (Spring Boot 4.2): upload with format check → MinIO → `video.jobs`, events from `video.events`, result API; 13 tests with Testcontainers. CV (FastAPI, ONNX Runtime): detection, violation intervals, snapshots, `detections.json`, queue worker; 19 tests. Frontend (React + Vite): upload, list, result page with boxes and click-to-jump; 10 tests. Docker Compose (infra by default, `--profile app` = whole system), CI workflow. Whole path checked in Compose with a stub model.
 - Also: `/status` → `/sync-check`; samples exclude `talk.md`/`split.md`; `split.md` describes how to split this work into 9 commits and 4 samples.

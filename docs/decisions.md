@@ -12,6 +12,14 @@ Format:
 - Consequences: licenses, risks, what to measure
 ```
 
+## 2026-12-16 — First PPE dataset and training setup (PC)
+- Context: FR-01 needs a real hard-hat model before the pre-defense; training on GTX 1650 Super (4 GB).
+- Options: Hard Hat Workers versions on Roboflow: v14 head only (helmet relabelled to head) / v5 head+helmet / v10 raw all classes (head, helmet, person).
+- Chosen: v10 `raw_AllClasses` (original images, 70/20/10 split), reduced to `head` and `helmet` by `ml/prepare_dataset.py`. `person` is dropped: 449 boxes in 4916 train images, far too sparse; people will come from a COCO model later. v14 cannot tell a head with a helmet from one without.
+- License: Hard Hat Workers, Northeastern University – China via Roboflow, Public Domain. Model: YOLO11n (Ultralytics, AGPL-3.0, training only; the CV service runs ONNX without Ultralytics).
+- Training: 640 px, batch 8, images cached in RAM. Batch 16 fills the 4 GB VRAM and spills into shared memory, ~5x slower (11.5 min per epoch). One-epoch smoke run: test mAP50 0.868 (head 0.837, helmet 0.898). Full run (2026-12-17): early stop after 113 epochs (3 h 40 min, ~2 min per epoch with batch 8), test mAP50 0.973, mAP50-95 0.681; details in `ml/results/train_hhw_yolo11n.md`.
+- Consequences: export without NMS and dynamic axes (opset 17) as the CV service expects; class `head` = no hard hat.
+
 ## 2026-12-16 — Video processing pipeline (FR-01–FR-03)
 - Context: MVP for the pre-defense; CPU only; NFR-05 (1-min 720p in ≤ 3 min).
 - Chosen: backend stores the file in MinIO, then the DB row, then publishes `{jobId, bucket, objectKey}` to `video.jobs`; CV answers on `video.events` with `PROCESSING` and `DONE`/`FAILED` (plain JSON, camelCase). Status only moves forward (`VideoJobStatus.canMoveTo`), late or repeated events are ignored. CV analyses 5 frames/s (`SAMPLE_FPS`), writes per-frame boxes to `results/{id}/detections.json` and one snapshot per violation interval; hits of one type with gaps ≤ 1 s form one interval (no tracking yet, FR-04 replaces this). Browser gets the video and snapshots through presigned MinIO links, boxes through the backend.
