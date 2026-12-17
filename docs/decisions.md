@@ -12,6 +12,18 @@ Format:
 - Consequences: licenses, risks, what to measure
 ```
 
+## 2026-12-17 — Demo video for the pre-defense (laptop)
+- Context: MVP check and NFR-05 need a 1-min 720p H.264 video with people with and without hard hats; own recording only after the pre-defense.
+- Options: Pexels / Pixabay / Mixkit stock clips. Pixabay blocks scripted downloads; Mixkit gives 720p for personal use only (Mixkit Restricted License); Pexels clips download directly and are mostly 1080p/4K H.264.
+- Chosen: `data/videos/demo-60s-720p.mp4` (not in git) = four Pexels clips joined with ffmpeg (1280x720, 25 fps, libx264 CRF 23, no audio, 60 s):
+  1. 0–15.6 s — https://www.pexels.com/video/10294766/ — rebar work, everyone in hard hats (control, no violations expected).
+  2. 15.6–28.2 s — https://www.pexels.com/video/8965307/ — worker takes the hard hat off (violation starts in the middle).
+  3. 28.2–45.7 s — https://www.pexels.com/video/13921040/ (first 17.5 s) — concrete pour, crowd, mostly hard hats.
+  4. 45.7–60 s — https://www.pexels.com/video/11733685/ — brick yard, people without hard hats.
+- License: Pexels License — free use, no attribution required; do not sell unaltered copies, do not show identifiable people in an offensive way. Sources are still named here and in the thesis.
+- Found while choosing clips: the model takes turbans, headscarves and caps for `helmet` (https://www.pexels.com/video/9227135/ gives no violations though nobody wears a hard hat) and misses some small heads in crowds. Hard Hat Workers has almost no such head coverings. Keep 9227135 as a case for E3 (head coverings).
+- Consequences: real faces in a public demo — use the video only for the defense and the thesis; replace with own recording later.
+
 ## 2026-12-16 — First PPE dataset and training setup (PC)
 - Context: FR-01 needs a real hard-hat model before the pre-defense; training on GTX 1650 Super (4 GB).
 - Options: Hard Hat Workers versions on Roboflow: v14 head only (helmet relabelled to head) / v5 head+helmet / v10 raw all classes (head, helmet, person).

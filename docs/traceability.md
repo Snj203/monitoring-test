@@ -8,7 +8,7 @@ Update the row when a feature is finished (`/feature`, `/wrap`). Checked by the 
 
 | ID | Short name | Component | Code | Test | Evaluation | Status |
 |---|---|---|---|---|---|---|
-| FR-01 | Video upload, async processing | backend, cv, RabbitMQ, MinIO | `VideoJobController`, `VideoJobServiceImpl`, `VideoFileValidator`, `cv/app/worker.py`, `cv/app/jobs.py`, `UploadForm.tsx` | `VideoJobFlowIntegrationTest`, `VideoFileValidatorTest`, `VideoJobStatusTest`, `cv/tests/test_jobs.py`, `UploadForm.test.tsx` | NFR-05 | wip (1-min 720p check with a real model pending) |
+| FR-01 | Video upload, async processing | backend, cv, RabbitMQ, MinIO | `VideoJobController`, `VideoJobServiceImpl`, `VideoFileValidator`, `cv/app/worker.py`, `cv/app/jobs.py`, `UploadForm.tsx` | `VideoJobFlowIntegrationTest`, `VideoFileValidatorTest`, `VideoJobStatusTest`, `cv/tests/test_jobs.py`, `UploadForm.test.tsx` | NFR-05 | done |
 | FR-02 | Detection: industrial / sanitary sets | cv | `cv/app/detector.py` (ONNX Runtime), `cv/app/violations.py`, `cv/class_map.json` | `cv/tests/test_detector.py`, `test_violations.py`, `test_processor.py` | E1, E3 | wip (pipeline done; trained model from PC pending) |
 | FR-03 | Result view with boxes and violations | frontend, backend | `VideoResultPage.tsx`, `VideoPlayer.tsx`, `ViolationList.tsx`, `GET /api/videos/{id}`, `/detections` | `VideoResultPage.test.tsx` (click → `currentTime`), `VideoJobFlowIntegrationTest` | | done |
 | FR-04 | Tracking + time threshold | cv | | | E2 | — |
@@ -34,7 +34,7 @@ Update the row when a feature is finished (`/feature`, `/wrap`). Checked by the 
 | NFR-02 | Latency | Telegram ≤ 5 s p95 | E4 | | — |
 | NFR-03 | Accuracy | mAP@0.5 ≥ 0.80 (hard hat, vest, head cover, mask) | E1 | | — |
 | NFR-04 | False alarms | ≤ 2/h per camera, ≥ 2× fewer than without tracking | E2 | | — |
-| NFR-05 | File processing | 1 min 720p ≤ 3 min on CPU | measurement | | — |
+| NFR-05 | File processing | 1 min 720p ≤ 3 min on CPU | measurement | 2026-12-17, laptop i5-1235U, Compose `--profile app`, YOLO11n ONNX 640, 5 fps: 60 s 720p video processed in 24.4 s (upload to DONE 26 s); video and sources in `decisions.md` | done (MVP check; repeat on the old-CPU stand in E1) |
 | NFR-06 | Reliability | no lost events when backend is down | integration test | | — |
 | NFR-07 | Security | HTTPS, bcrypt, encrypted camera passwords, ZAP no High | ZAP + tests | | — |
 | NFR-08 | Privacy | ≤ 5% faces missed, 30-day retention | test set | | — |
