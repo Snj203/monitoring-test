@@ -12,6 +12,19 @@ Format:
 - Consequences: licenses, risks, what to measure
 ```
 
+## 2026-12-17 — Diagrams in TikZ; target database schema (PC)
+- Context: Section 3 and the pre-defense slides need C4, sequence, state, ER and deployment diagrams; the laptop has no LaTeX.
+- Options: PlantUML (needs a downloaded jar) / Mermaid (needs Node CLI) / TikZ with the MiKTeX already used for the thesis.
+- Chosen: TikZ + `pgf-umlsd`, sources in `docs/diagrams/`, rendered PDF (thesis) and PNG 300 dpi (slides) committed in `docs/diagrams/out/` so the laptop needs no LaTeX. Same fonts and look as the thesis.
+- Target schema (approved by the user): users table `app_user` (`user` is reserved in PostgreSQL); role as an enum column (three fixed roles) instead of a role table; required items of a zone as an array column `zone.required_items` instead of a `zone_rule` table; `violation` (uploaded videos, MVP) and `incident` (live cameras) stay separate tables.
+- Consequences: when tables, queues or statuses change, update `seq_mvp_upload`, `state_job` and the MVP part of `er`.
+
+## 2026-12-17 — CPU benchmark method and ONNX Runtime threads (PC)
+- Context: the research slide and RQ1 need CPU speed of `ppe.onnx`; the same script must run on the laptop.
+- Chosen: `ml/bench.py` times only `session.run` (batch 1, FP32, fixed random input, 50 warm-up + 1000 runs) with ONNX Runtime and numpy only. 416 px is the same weights exported with `imgsz=416` (`ml/weights/ppe-416.onnx`); accuracy at each size from Ultralytics val on the test split.
+- Result (i5-9400F, `ml/results/bench_pc.md`): 640 — 34–38 ms, mAP50 0.973; 416 — 13–14 ms, mAP50 0.961. With the default thread count (all 6 cores) 15–22 % of frames stall on background load (p95 65 ms at 640); with 5 threads p95 is 38 ms and the mean is lower.
+- Consequences: proposal for `cv/` — `intra_op_num_threads = cores − 1` (laptop to confirm on the i5-1235U with P/E cores). Pre/post-processing is not in these numbers; full-video speed is NFR-05 / E1.
+
 ## 2026-12-17 — Demo video for the pre-defense (laptop)
 - Context: MVP check and NFR-05 need a 1-min 720p H.264 video with people with and without hard hats; own recording only after the pre-defense.
 - Options: Pexels / Pixabay / Mixkit stock clips. Pixabay blocks scripted downloads; Mixkit gives 720p for personal use only (Mixkit Restricted License); Pexels clips download directly and are mostly 1080p/4K H.264.

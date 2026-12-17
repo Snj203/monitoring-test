@@ -2,6 +2,14 @@
 
 Newest entry on top. Written by `/wrap` at the end of each session, read by `/sync-check` at the start.
 
+## 2026-12-17 · pc (2)
+- Done: `ml/bench.py` + CPU benchmark on i5-9400F with accuracy at 640/416 (`ml/results/bench_pc.md`): 640 — 34 ms, mAP50 0.973; 416 — 13 ms, mAP50 0.961; all 6 threads give a p95 tail (65 ms), 5 threads remove it. `ml/weights/ppe-416.onnx` exported.
+- Done: 8 diagrams for Section 3 and slides in `docs/diagrams/` (TikZ; PDF + PNG in `out/`): C4 context/container, sequence MVP and target, incident and job states, ER (MVP + target schema, approved), deployment.
+- Done: thesis Sections 1–3 come from `paper/cur/v1/` (BSR text reworked; overlap with `paper/old` is fine). List of AI-looking passages to rewrite by hand — `../../z/ai_check_s1-3.md`. The user rewrites the text; no comments in the .tex files, no build for now.
+- Done: `talk.md` got the section "### пользователь файлы" (files outside git to carry by hand); `/sync-check` and `/wrap` read it.
+- Problems / open: PlantUML download was blocked, so diagrams are TikZ. Vest is not in the model yet (FR-02 industrial set = hard hat + vest), needed by 26 Jan.
+- Next: laptop's handoff in `talk.md` — one head gets both `head` and `helmet` (per-class NMS): decide between class-agnostic NMS for head/helmet in `cv/app/detector.py` or a fix in the model/threshold; turbans and caps are taken for `helmet` (E3, dataset choice). Then `thesis-reviewer` on Sections 1–3 after the user's rewrite; build `paper/cur/main.tex` when the user allows (12–15 pages); vest dataset + training command (user starts the run).
+
 ## 2026-12-17 · pc
 - Done: YOLO11n trained on Hard Hat Workers head/helmet (113 epochs, 3 h 40 min, early stop): test mAP50 0.973, mAP50-95 0.681 → `ml/results/train_hhw_yolo11n.md`; `ml/weights/ppe.onnx` replaced with the final model (format checked with ONNX Runtime).
 - Changed plan: test videos are open-source (Pexels/Pixabay/Mixkit) until the pre-defense, own video later (laptop task in `talk.md`). CI check task explained on the board.
