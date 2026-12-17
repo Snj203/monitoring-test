@@ -1,0 +1,47 @@
+% Sequence of the MVP (FR-01..FR-03): video upload -> processing -> result view.
+% Matches the code: POST /api/videos, queues video.jobs / video.events, polling every 3 s.
+\documentclass[border=6pt]{standalone}
+\input{style}
+\usepackage{pgf-umlsd}
+\begin{document}
+\small
+\begin{sequencediagram}
+  \newthread{u}{Officer}
+  \newinst[2.6]{fe}{Web app}
+  \newinst[2.2]{be}{Backend API}
+  \newinst[1.6]{s3}{MinIO}
+  \newinst[1.6]{mq}{RabbitMQ}
+  \newinst[2.6]{cv}{CV service}
+
+  \begin{call}{u}{choose video file}{fe}{video page, status}
+    \begin{call}{fe}{POST /api/videos (file)}{be}{201: job saved as QUEUED}
+      \begin{call}{be}{check format, put video}{s3}{}
+      \end{call}
+      \mess{be}{video.jobs: jobId, objectKey}{mq}
+    \end{call}
+  \end{call}
+
+  \mess{mq}{job}{cv}
+  \mess{cv}{video.events: PROCESSING}{mq}
+  \mess{mq}{event}{be}
+  \begin{call}{cv}{get video}{s3}{}
+  \end{call}
+  \begin{callself}{cv}{\shortstack[l]{5 frames/s: detect\\(ONNX Runtime),\\merge into intervals}}{}
+  \end{callself}
+  \begin{call}{cv}{put snapshots, detections.json}{s3}{}
+  \end{call}
+  \mess{cv}{video.events: DONE + violations}{mq}
+  \mess{mq}{event}{be}
+  \begin{callself}{be}{save violations, status DONE}{}
+  \end{callself}
+
+  \begin{sdblock}{loop}{every 3 s until DONE or FAILED}
+    \begin{call}{fe}{GET /api/videos/\{id\}}{be}{status, violations, video link}
+    \end{call}
+  \end{sdblock}
+  \begin{call}{fe}{GET /api/videos/\{id\}/detections}{be}{boxes per frame}
+  \end{call}
+  \begin{call}{u}{click a violation}{fe}{video jumps to it}
+  \end{call}
+\end{sequencediagram}
+\end{document}

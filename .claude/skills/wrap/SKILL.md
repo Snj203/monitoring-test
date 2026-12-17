@@ -20,7 +20,7 @@ description: End-of-session wrap-up - update docs/progress.md, check traceabilit
 6. If Claude drafted text in `paper/cur/` this session, make sure each block starts with `% AI-draft`.
 7. Quick doc-comment check on changed source files: list symbols without a doc comment (fix them if the user agrees).
 8. Propose a commit: list of files and a message (English, imperative, ≤ 72 chars, body if needed). The user commits; never run `git commit` or `git push`.
-9. Update `talk.md`: task checkboxes, one line in "Журнал" (`date · laptop|pc · what`), anything the other machine needs in "Передать". Remind the user to commit and push it so the other machine gets it with `git pull`.
+9. Update `talk.md`: task checkboxes, one line in "Журнал" (`date · laptop|pc · what`), anything the other machine needs in "Передать"; every file outside git (weights, videos, datasets) the other machine needs goes as a `- [ ]` line in "### пользователь файлы". Remind the user to commit and push it so the other machine gets it with `git pull`.
 10. If the work finishes a stage, suggest `/sample` (full project copy into `../samples/sampleN`).
 
 Answer in Russian, short.

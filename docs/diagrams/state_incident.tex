@@ -1,0 +1,28 @@
+% Incident life cycle (plan 6.3, FR-07). Only these transitions are allowed; each one writes a history record.
+\documentclass[border=6pt]{standalone}
+\input{style}
+\begin{document}
+\begin{tikzpicture}[
+    st/.style={draw=sys, fill=sysfill, thick, rounded corners=8pt, minimum width=2.8cm,
+               minimum height=1cm, font=\small\bfseries},
+    tr/.style={rel, draw=sys},
+    tl/.style={font=\scriptsize, align=center, fill=white, inner sep=1.5pt}]
+  \fill (-1.2,0) circle (4pt) coordinate (init);
+  \node[st] (new) at (3,0) {New};
+  \node[st] (conf) at (8,0) {Confirmed};
+  \node[st] (closed) at (13,0) {Closed};
+  \node[st] (false) at (8,-2.6) {False alarm};
+
+  \draw[tr] (init) -- node[tl, above=2pt] {violation\\longer than T} (new);
+  \draw[tr] (new) -- node[tl, above=2pt] {confirm\\(officer)} (conf);
+  \draw[tr] (conf) -- node[tl, above=2pt] {close\\(officer)} (closed);
+  \draw[tr] (new) |- node[tl, pos=0.75, above=2pt] {mark as false\\(officer)} (false);
+
+  % final states
+  \foreach \s in {closed, false} {
+    \draw[tr] (\s.east) -- ++(1.2,0) coordinate (end-\s);
+    \draw[thick] (end-\s) ++(0.2,0) circle (5pt);
+    \fill (end-\s) ++(0.2,0) circle (3pt);
+  }
+\end{tikzpicture}
+\end{document}

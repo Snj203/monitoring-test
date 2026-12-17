@@ -1,0 +1,23 @@
+% Status of a video processing job (FR-01), as built in the MVP (VideoJobStatus).
+\documentclass[border=6pt]{standalone}
+\input{style}
+\begin{document}
+\begin{tikzpicture}[
+    st/.style={draw=mvp, fill=mvpfill, thick, rounded corners=8pt, minimum width=2.8cm,
+               minimum height=1cm, font=\small\bfseries},
+    tr/.style={rel, draw=mvp},
+    tl/.style={font=\scriptsize, align=center, fill=white, inner sep=1.5pt}]
+  \fill (-1.4,0) circle (4pt) coordinate (init);
+  \node[st] (q) at (3,0) {QUEUED};
+  \node[st] (p) at (8,0) {PROCESSING};
+  \node[st] (d) at (13,0.9) {DONE};
+  \node[st] (f) at (13,-0.9) {FAILED};
+
+  \draw[tr] (init) -- node[tl, above=2pt] {video uploaded,\\job sent to queue} (q);
+  \draw[tr] (q) -- node[tl, above=2pt] {CV service\\took the job} (p);
+  \draw[tr] (p.east) -- node[tl, above=3pt, pos=0.45] {violations saved} (d.west);
+  \draw[tr] (p.east) -- node[tl, below=3pt, pos=0.45] {error: no model,\\bad file} (f.west);
+  \draw[tr] (q.south) |- ++(0,-1.6) -| node[tl, pos=0.25, below=2pt] {queue rejected the job (backend)} (f.south);
+  \draw[tr, dashed] (q.north) |- ++(0,1.6) -| node[tl, pos=0.25, above=2pt] {DONE arrived before PROCESSING (late event)} (d.north);
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,38 @@
+% Target sequence (FR-04, FR-07, FR-10, FR-12, FR-14), planned after the MVP:
+% violation in a live frame -> incident -> Telegram alert -> officer's decision.
+\documentclass[border=6pt]{standalone}
+\input{style}
+\usepackage{pgf-umlsd}
+\begin{document}
+\small
+\begin{sequencediagram}
+  \newinst{cam}{IP camera}
+  \newinst[2.4]{cv}{CV service}
+  \newinst[2.6]{mq}{RabbitMQ}
+  \newinst[1.6]{be}{Backend API}
+  \newinst[2.6]{tg}{Telegram}
+  \newinst[1.6]{u}{Officer}
+
+  \mess{cam}{frames {[}RTSP{]}}{cv}
+  \begin{callself}{cv}{\shortstack[l]{detect people and items,\\track person (ByteTrack),\\check zone rules}}{}
+  \end{callself}
+
+  \begin{sdblock}{opt}{item missing longer than threshold T}
+    \postlevel
+    \begin{callself}{cv}{\shortstack[l]{blur faces,\\save snapshot (MinIO)}}{}
+    \end{callself}
+    \mess{cv}{violation: camera, zone, item, track, snapshot}{mq}
+    \mess{mq}{event}{be}
+    \begin{callself}{be}{\shortstack[l]{create incident NEW\\(one per person and item)}}{}
+    \end{callself}
+    \mess{be}{snapshot, camera, zone {[}Bot API{]}}{tg}
+    \mess{tg}{alert}{u}
+  \end{sdblock}
+
+  \begin{call}{u}{open incident, Confirm or False alarm {[}web{]}}{be}{new status}
+    \postlevel
+    \begin{callself}{be}{\shortstack[l]{check role and transition,\\write history record}}{}
+    \end{callself}
+  \end{call}
+\end{sequencediagram}
+\end{document}
