@@ -1,0 +1,32 @@
+% C4 level 1: the system, its users and external systems.
+\documentclass[border=6pt]{standalone}
+\input{style}
+\begin{document}
+\begin{tikzpicture}
+  \node[c4=4.6cm, minimum height=2.2cm] (sys) at (0,0)
+    {\cfour{Safety Monitoring System}{Software system, on-premise, CPU only}
+      {Finds workers without required protective and hygiene items on camera video,
+       creates incidents and sends alerts}};
+
+  \node[person] (officer) at (-7.4,0)
+    {\cfour{Responsible officer}{Person}{Occupational safety or sanitary control officer}};
+  \node[person] (manager) at (-2.6,3.6)
+    {\cfour{Site manager}{Person}{Follows violations and costs}};
+  \node[person] (admin) at (2.6,3.6)
+    {\cfour{Administrator}{Person}{Company IT staff}};
+  \node[c4ext] (tg) at (-7.4,3.6)
+    {\cfour{Telegram}{External system}{Bot API, delivers messages to phones}};
+  \node[c4ext] (cams) at (0,-3.6)
+    {\cfour{IP cameras}{Existing equipment}{Cameras already installed at the site}};
+  \node[person, dashed] (workers) at (-7.4,-3.6)
+    {\cfour{Workers}{Person, not a user}{People in the frame; faces are blurred, no identification}};
+
+  \draw[rel] (officer) -- node[lbl] {Reviews incidents,\\uploads videos\\{[}web browser{]}} (sys);
+  \draw[rel] (manager) -- node[lbl] {Views dashboard\\and reports} (sys);
+  \draw[rel] (admin) -- node[lbl] {Configures cameras,\\zones, users} (sys);
+  \draw[rel] (cams) -- node[lbl] {Video streams\\{[}RTSP{]}} (sys);
+  \draw[rel] (sys) -- node[lbl] {Sends alerts\\with snapshot\\{[}HTTPS{]}} (tg);
+  \draw[rel] (tg) -- node[lbl] {Delivers alerts} (officer);
+  \draw[rel, dashed] (workers) -- node[lbl] {Are recorded by} (cams);
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,33 @@
+% Shared look of all diagrams: TikZ libraries, colours, C4 box styles.
+% Included by every diagram with \input{style}.
+\usepackage[T1]{fontenc}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc,shapes.multipart,shapes.geometric}
+\renewcommand{\familydefault}{\sfdefault}
+\hyphenpenalty=10000 \exhyphenpenalty=10000  % no word breaks inside boxes
+
+\definecolor{sys}{HTML}{1F4E79}      % the system and its parts
+\definecolor{sysfill}{HTML}{DCE6F2}
+\definecolor{ext}{HTML}{595959}      % people and external systems
+\definecolor{extfill}{HTML}{EDEDED}
+\definecolor{mvp}{HTML}{C55A11}      % what is built in the MVP
+\definecolor{mvpfill}{HTML}{FBE5D6}
+
+\tikzset{
+  >={Stealth[length=2.2mm]},
+  c4/.style={draw=sys, fill=sysfill, thick, rounded corners=3pt, align=center,
+             text width=#1, inner sep=5pt, font=\small},
+  c4/.default=3.4cm,
+  c4ext/.style={draw=ext, fill=extfill, thick, rounded corners=3pt, align=center,
+                text width=#1, inner sep=5pt, font=\small},
+  c4ext/.default=3.4cm,
+  person/.style={c4ext=#1, rounded corners=12pt},
+  person/.default=3.4cm,
+  rel/.style={->, draw=ext, thick},
+  planned/.style={rel, dashed},
+  lbl/.style={font=\scriptsize, align=center, fill=white, inner sep=1.5pt},
+  boundary/.style={draw=sys, dashed, thick, rounded corners=6pt, inner sep=12pt},
+}
+
+% C4 box text: name, type in brackets, short description.
+\newcommand{\cfour}[3]{\textbf{#1}\\[-1pt]{\scriptsize[#2]}\\[2pt]{\scriptsize #3}}

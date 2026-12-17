@@ -2,6 +2,11 @@
 
 Newest entry on top. Written by `/wrap` at the end of each session, read by `/sync-check` at the start.
 
+## 2026-12-17 · pc
+- Done: YOLO11n trained on Hard Hat Workers head/helmet (113 epochs, 3 h 40 min, early stop): test mAP50 0.973, mAP50-95 0.681 → `ml/results/train_hhw_yolo11n.md`; `ml/weights/ppe.onnx` replaced with the final model (format checked with ONNX Runtime).
+- Changed plan: test videos are open-source (Pexels/Pixabay/Mixkit) until the pre-defense, own video later (laptop task in `talk.md`). CI check task explained on the board.
+- Next: `ml/bench.py` CPU speed of `ppe.onnx` (640/416) for the research slide; Section 1 draft; `main.tex` build.
+
 ## 2026-12-16 · pc
 - Done: ML environment `ml/.venv` (Python 3.12 via uv, torch 2.11 CUDA, ultralytics 8.4), `ml/requirements.txt`. Hard Hat Workers v10 reduced to `head`/`helmet` (`ml/prepare_dataset.py`). `ml/train.py` (train → test val → ONNX → `ml/weights/`) checked with one epoch: test mAP50 0.868; interim `ml/weights/ppe.onnx` for the laptop. Board moved to `talk.md` in the repo, `/wrap` pulls first and tags machines; laptop RAM fixed to 24 GB. Docker and MiKTeX present on the PC.
 - Problems / open: batch 16 overflows 4 GB VRAM (11.5 min/epoch) → batch 8 + RAM cache. Overnight training postponed until the user says. Untracked `paper/cur/v1/` is the user's, not touched.

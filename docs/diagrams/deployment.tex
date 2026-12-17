@@ -1,0 +1,43 @@
+% Deployment: the company's on-premise server and a demo server for the committee.
+% Same docker-compose.yml on both; only outbound HTTPS to Telegram leaves the company network.
+\documentclass[border=6pt]{standalone}
+\input{style}
+\begin{document}
+\begin{tikzpicture}[
+    ctr/.style={draw=sys, fill=sysfill, thick, rounded corners=2pt, text width=2.5cm,
+                align=center, font=\scriptsize, inner sep=3pt, minimum height=1.05cm},
+    region/.style={draw=ext, dashed, thick, rounded corners=8pt, inner sep=10pt},
+    srv/.style={draw=sys, thick, rounded corners=4pt, inner sep=8pt}]
+
+  % company server containers
+  \node[ctr] (fe) at (0,0) {\textbf{frontend}\\nginx, React build\\:80};
+  \node[ctr] (be) at (3,0) {\textbf{backend}\\Spring Boot\\:8080};
+  \node[ctr] (cv) at (6,0) {\textbf{cv}\\FastAPI, ONNX Runtime\\model ppe.onnx};
+  \node[ctr] (pg) at (0,-1.6) {\textbf{postgres}\\volume pgdata};
+  \node[ctr] (mq) at (3,-1.6) {\textbf{rabbitmq}\\volume rabbitdata};
+  \node[ctr] (s3) at (6,-1.6) {\textbf{minio}\\volume miniodata};
+  \node[srv, fit=(fe)(cv)(pg)(s3)] (server) {};
+  \node[anchor=north west, font=\small\bfseries, text=sys] (srvlbl) at (server.south west)
+    {Company server: Docker Compose, CPU only, no GPU};
+
+  % company network
+  \node[c4ext=2.8cm] (cams) at (11,-0.1) {\cfour{IP cameras}{device}{existing, LAN}};
+  \node[c4ext=2.8cm] (pcs) at (11,-2.6) {\cfour{Office PCs, phones}{browser}{officer, manager, admin}};
+  \node[region, fit=(server)(srvlbl)(cams)(pcs), label={[font=\small\bfseries, text=ext, anchor=south east]north east:
+        Company network}] (lan) {};
+
+  \draw[rel] (cams) -- node[lbl] {RTSP} (server.east |- cams);
+  \draw[rel] (pcs) -- node[lbl] {HTTPS} (server.east |- pcs);
+
+  % internet
+  \node[c4ext=2.8cm] (tg) at (16.2,-0.1) {\cfour{Telegram}{external}{Bot API}};
+  \node[srv, text width=4.6cm, align=center, font=\scriptsize] (vps) at (16.2,-2.7)
+    {\textbf{\small Demo VPS for the committee}\\[2pt] 4 vCPU, same docker-compose.yml\\video upload only, no cameras};
+  \node[c4ext=2.8cm] (com) at (16.2,-5.1) {\cfour{Committee}{browser}{pre-defense, defense}};
+  \node[region, fit=(tg)(vps)(com), label={[font=\small\bfseries, text=ext, anchor=south east]north east:
+        Internet}] (net) {};
+
+  \draw[planned] (be.north) -- ++(0,1.9) -| node[lbl, pos=0.25] {alerts: outbound HTTPS only} (tg.north);
+  \draw[rel] (com) -- node[lbl] {HTTPS} (vps);
+\end{tikzpicture}
+\end{document}
