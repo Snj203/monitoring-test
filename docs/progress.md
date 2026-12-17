@@ -2,6 +2,13 @@
 
 Newest entry on top. Written by `/wrap` at the end of each session, read by `/sync-check` at the start.
 
+## 2026-12-17 · laptop (3)
+- Done: FR-02 row in `docs/traceability.md` (hard hat done, vest open). `suppress_cross_class` from the PC moved to `cv/app/detector.py` (called in `OnnxYoloDetector.detect`, setting `CROSS_CLASS_IOU` 0.5, 0 = off), 4 new tests, cv 32 + ruff; decision in `docs/decisions.md`.
+- Done: bug — upload through the UI in the full system returned 403: nginx sent `Host` without the port, so Spring took the browser's POST (Origin `localhost:3000`) as cross-origin. Fixed with `$http_host` in `frontend/nginx.conf`; checked: own origin passes, foreign origin still 403.
+- Done: demo stabilisation — Compose volumes reset, clean run of `demo-60s-720p.mp4` (60 s in 18.5 s, 10 violations), screenshots 01–05 in `data/screenshots/` (old ones in `old/`); backup recording `data/demo-backup.mp4` (1 min, UI upload → result → clicks, via headless Chrome screencast). Slides draft `docs/slides-draft.md` (13 slides + likely questions).
+- Problems / open: CI on GitHub fails (user saw it); fix after 23.12, needs the job log (guess: `cv` job, `libGL` for full OpenCV). No automated test for the nginx proxy. Two demo jobs in the DB (clean run + recording). Compose stopped.
+- Next: laptop's mandatory list before the pre-defense is closed. Before 22.12 only on request: fixes to the slides draft, a fresh demo run on the day. After 23.12: CI fix, then FR-05/FR-06 (roles, 403 tests), NO_VEST logic when the PC has the SH17 model.
+
 ## 2026-12-17 · laptop (2)
 - Done: laptop CPU benchmark (`ml/results/bench_laptop.md`): 640 — 31.0 ms, p95 32.8; 416 — 15.0 ms; default threads (12) are fastest, no tail → setting `ORT_THREADS` (0 = default) instead of a fixed cores − 1.
 - Done: FR-04 — ByteTrack from `trackers` 2.7 (Apache-2.0; removed from `supervision` in 0.31, choice made by the user) on head boxes, class-agnostic; violations per (track, type), time filter T = 2 s (`cv/app/tracking.py`, `violations.py`, `processor.py`). `TRACKING_ENABLED` / `MIN_VIOLATION_SEC` give the E2 modes; `track` field in `detections.json`. cv 28 tests, frontend 10 + lint + build. Demo video: 4 intervals by type → 20 tracked → 10 with T, about one per person; full Compose path 10 violations in 19 s.
