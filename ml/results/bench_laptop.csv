@@ -1,0 +1,15 @@
+date,machine,cpu,logical_cores,onnxruntime,model,imgsz,threads,runs,mean_ms,median_ms,p95_ms,fps
+2026-12-17 16:12,laptop,12th Gen Intel(R) Core(TM) i5-1235U,12,1.32.0,ppe.onnx,640,default,1000,31.0,30.66,32.82,32.3
+2026-12-17 16:12,laptop,12th Gen Intel(R) Core(TM) i5-1235U,12,1.32.0,ppe.onnx,640,1,1000,70.9,70.19,75.74,14.1
+2026-12-17 16:12,laptop,12th Gen Intel(R) Core(TM) i5-1235U,12,1.32.0,ppe.onnx,640,2,1000,41.8,41.63,42.97,23.9
+2026-12-17 16:12,laptop,12th Gen Intel(R) Core(TM) i5-1235U,12,1.32.0,ppe.onnx,640,4,1000,42.89,42.88,44.57,23.3
+2026-12-17 16:12,laptop,12th Gen Intel(R) Core(TM) i5-1235U,12,1.32.0,ppe.onnx,640,6,1000,37.26,37.41,38.65,26.8
+2026-12-17 16:12,laptop,12th Gen Intel(R) Core(TM) i5-1235U,12,1.32.0,ppe.onnx,640,8,1000,36.32,35.37,40.91,27.5
+2026-12-17 16:12,laptop,12th Gen Intel(R) Core(TM) i5-1235U,12,1.32.0,ppe.onnx,640,10,1000,34.12,33.91,35.4,29.3
+2026-12-17 16:12,laptop,12th Gen Intel(R) Core(TM) i5-1235U,12,1.32.0,ppe-416.onnx,416,default,1000,14.99,14.98,15.81,66.7
+2026-12-17 16:12,laptop,12th Gen Intel(R) Core(TM) i5-1235U,12,1.32.0,ppe-416.onnx,416,1,1000,28.58,28.25,30.6,35.0
+2026-12-17 16:12,laptop,12th Gen Intel(R) Core(TM) i5-1235U,12,1.32.0,ppe-416.onnx,416,2,1000,17.59,17.14,19.36,56.9
+2026-12-17 16:12,laptop,12th Gen Intel(R) Core(TM) i5-1235U,12,1.32.0,ppe-416.onnx,416,4,1000,17.84,17.71,19.13,56.0
+2026-12-17 16:12,laptop,12th Gen Intel(R) Core(TM) i5-1235U,12,1.32.0,ppe-416.onnx,416,6,1000,16.65,16.79,17.79,60.1
+2026-12-17 16:12,laptop,12th Gen Intel(R) Core(TM) i5-1235U,12,1.32.0,ppe-416.onnx,416,8,1000,15.83,15.79,16.88,63.2
+2026-12-17 16:12,laptop,12th Gen Intel(R) Core(TM) i5-1235U,12,1.32.0,ppe-416.onnx,416,10,1000,15.06,15.06,15.67,66.4

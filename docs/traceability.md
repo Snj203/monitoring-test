@@ -11,7 +11,7 @@ Update the row when a feature is finished (`/feature`, `/wrap`). Checked by the 
 | FR-01 | Video upload, async processing | backend, cv, RabbitMQ, MinIO | `VideoJobController`, `VideoJobServiceImpl`, `VideoFileValidator`, `cv/app/worker.py`, `cv/app/jobs.py`, `UploadForm.tsx` | `VideoJobFlowIntegrationTest`, `VideoFileValidatorTest`, `VideoJobStatusTest`, `cv/tests/test_jobs.py`, `UploadForm.test.tsx` | NFR-05 | done |
 | FR-02 | Detection: industrial / sanitary sets | cv | `cv/app/detector.py` (ONNX Runtime), `cv/app/violations.py`, `cv/class_map.json` | `cv/tests/test_detector.py`, `test_violations.py`, `test_processor.py` | E1, E3 | wip (pipeline done; trained model from PC pending) |
 | FR-03 | Result view with boxes and violations | frontend, backend | `VideoResultPage.tsx`, `VideoPlayer.tsx`, `ViolationList.tsx`, `GET /api/videos/{id}`, `/detections` | `VideoResultPage.test.tsx` (click → `currentTime`), `VideoJobFlowIntegrationTest` | | done |
-| FR-04 | Tracking + time threshold | cv | | | E2 | — |
+| FR-04 | Tracking + time threshold | cv | `cv/app/tracking.py` (ByteTrack, `trackers`), `EpisodeBuilder` in `cv/app/violations.py`, `cv/app/processor.py`; settings `TRACKING_ENABLED`, `MIN_VIOLATION_SEC` | `cv/tests/test_tracking.py` (one interval per person, short false hits dropped, E2 modes), `test_violations.py` | E2 (±10% of manual labels on reference videos) | wip (code and unit tests done; acceptance check needs labelled videos, E2) |
 | FR-05 | Login, roles, server-side checks | backend | | | | — |
 | FR-06 | User management | backend, frontend | | | | — |
 | FR-07 | Incident log, statuses, history | backend, frontend | | | | — |

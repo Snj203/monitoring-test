@@ -12,6 +12,17 @@ Format:
 - Consequences: licenses, risks, what to measure
 ```
 
+## 2026-12-17 — Person tracking and time filter (FR-04, laptop)
+- Context: FR-04 needs one incident per person and violation; E2 compares frame-by-frame detection, tracking, and tracking + time filter T. The model has only `head` and `helmet`, no `person`.
+- Options: ByteTrack from `supervision` (deprecated in 0.28, removed in 0.31) / `supervision` pinned to 0.30.9 / `trackers` 2.7 (Roboflow, Apache-2.0, the maintained successor) / own implementation.
+- Chosen (user): `trackers` 2.7 `ByteTrackTracker` on head boxes, class-agnostic, so a head that flips between `head` and `helmet` keeps its id (`cv/app/tracking.py`). Frame times go in as timestamps; a new track needs 2 frames; boxes ≥ 0.5 start tracks, 0.4–0.5 only extend them (ByteTrack second stage); a lost track is kept 2 s. Violations are grouped per (track, type) with gaps ≤ 1 s; intervals shorter than T = 2 s (`MIN_VIOLATION_SEC`) are dropped. With tracking, only confirmed tracks create violations. `TRACKING_ENABLED=false` and `MIN_VIOLATION_SEC=0` give the E2 baselines.
+- Consequences: `trackers` needs full `opencv-python` instead of headless, so the CV image installs `libgl1` and `libglib2.0-0t64`. Licenses: `trackers` Apache-2.0, `supervision` MIT. Track ids are in `detections.json` (`track`), not yet in the `video.events` message (incidents with person ids come with FR-07). Demo video (60 s): 4 intervals by type → 20 with tracking → 10 with T = 2 s, about one per person; ids reset at clip cuts. A child in the frame counts as a head without a helmet — a model issue for E3, not tracking.
+
+## 2026-12-17 — ONNX Runtime threads (laptop)
+- Context: the PC proposed `intra_op_num_threads = cores − 1` (p95 tail with all 6 cores).
+- Result (i5-1235U, `ml/results/bench_laptop.md`): the default (12 logical cores) is the fastest, 31.0 ms mean and 32.8 ms p95 at 640, no tail; fewer threads are slower.
+- Chosen: setting `ORT_THREADS`, 0 = ONNX Runtime default. Default stays 0; on a CPU without spare cores (the PC) set cores − 1. Thread count is a parameter to report in E1.
+
 ## 2026-12-17 — Diagrams in TikZ; target database schema (PC)
 - Context: Section 3 and the pre-defense slides need C4, sequence, state, ER and deployment diagrams; the laptop has no LaTeX.
 - Options: PlantUML (needs a downloaded jar) / Mermaid (needs Node CLI) / TikZ with the MiKTeX already used for the thesis.

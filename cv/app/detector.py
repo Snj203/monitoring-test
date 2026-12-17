@@ -151,7 +151,8 @@ def read_class_names(metadata: dict[str, str]) -> list[str]:
 class OnnxYoloDetector:
     """YOLO detector on ONNX Runtime (CPU)."""
 
-    def __init__(self, model_path: Path, input_size: int, conf_threshold: float, iou_threshold: float):
+    def __init__(self, model_path: Path, input_size: int, conf_threshold: float, iou_threshold: float,
+                 threads: int = 0):
         """Load the model.
 
         Args:
@@ -159,6 +160,7 @@ class OnnxYoloDetector:
             input_size: Side of the square model input, e.g. 640.
             conf_threshold: Minimum class score.
             iou_threshold: IoU threshold for NMS.
+            threads: ONNX Runtime intra-op thread count; 0 keeps the default (all cores).
 
         Raises:
             FileNotFoundError: If the model file does not exist.
@@ -168,7 +170,11 @@ class OnnxYoloDetector:
 
         if not Path(model_path).is_file():
             raise FileNotFoundError(f"Model file not found: {model_path}")
-        self._session = ort.InferenceSession(str(model_path), providers=["CPUExecutionProvider"])
+        opts = ort.SessionOptions()
+        if threads > 0:
+            opts.intra_op_num_threads = threads
+        self._session = ort.InferenceSession(str(model_path), sess_options=opts,
+                                             providers=["CPUExecutionProvider"])
         self._input_name = self._session.get_inputs()[0].name
         self.names = read_class_names(self._session.get_modelmeta().custom_metadata_map)
         self._size = input_size

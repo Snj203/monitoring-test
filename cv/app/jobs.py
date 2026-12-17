@@ -11,6 +11,7 @@ from typing import Any
 from app.detector import Detector
 from app.processor import VideoDecodeError, process_video, render_snapshot
 from app.storage import Storage
+from app.tracking import Tracker
 
 log = logging.getLogger(__name__)
 
@@ -21,7 +22,8 @@ class JobHandler:
     """Processes video jobs and reports their status through events (FR-01)."""
 
     def __init__(self, storage: Storage, detector_factory: Callable[[], Detector], class_map: dict[str, str],
-                 sample_fps: float, max_gap_sec: float):
+                 sample_fps: float, max_gap_sec: float, min_violation_sec: float = 0.0,
+                 tracker_factory: Callable[[], Tracker] | None = None):
         """Create a handler.
 
         Args:
@@ -31,6 +33,8 @@ class JobHandler:
             class_map: Model class name to violation type.
             sample_fps: Frames per second to analyse.
             max_gap_sec: Gap that still joins hits into one violation interval.
+            min_violation_sec: Time filter T (FR-04); shorter violations are dropped, 0 = off.
+            tracker_factory: Returns a new tracker for each video (FR-04); ``None`` turns tracking off.
 
         """
         self._storage = storage
@@ -39,6 +43,8 @@ class JobHandler:
         self._class_map = class_map
         self._sample_fps = sample_fps
         self._max_gap = max_gap_sec
+        self._min_violation = min_violation_sec
+        self._tracker_factory = tracker_factory
 
     def handle(self, message: dict[str, Any], emit: EventSink) -> None:
         """Process one job message. Never raises: any error becomes a ``FAILED`` event.
@@ -97,7 +103,9 @@ class JobHandler:
         with tempfile.TemporaryDirectory(prefix="job-") as tmp:
             local = Path(tmp) / Path(key).name
             self._storage.download(bucket, key, local)
-            result = process_video(local, detector, self._class_map, self._sample_fps, self._max_gap)
+            tracker = self._tracker_factory() if self._tracker_factory else None
+            result = process_video(local, detector, self._class_map, self._sample_fps, self._max_gap,
+                                   self._min_violation, tracker)
 
         result_key = f"results/{job_id}/detections.json"
         self._storage.upload(result_key, json.dumps(result.detections_document()).encode("utf-8"),

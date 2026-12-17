@@ -31,3 +31,29 @@ def test_long_gap_splits_episodes_and_types_are_separate():
     eps = b.finish()
     got = [(e.item_type, e.start_sec) for e in eps]
     assert got == [("NO_HARDHAT", 0.0), ("NO_VEST", 0.5), ("NO_HARDHAT", 3.0)]
+
+
+def test_time_filter_drops_short_intervals():
+    b = EpisodeBuilder(max_gap_sec=1.0, min_duration_sec=2.0)
+    b.add(0.4, "NO_HARDHAT", 0.6, [0, 0, 1, 1])
+    b.add(2.4, "NO_HARDHAT", 0.6, [0, 0, 1, 1])  # gap 2.0 > 1.0: two single-hit intervals
+    b.add(5.0, "NO_VEST", 0.6, [0, 0, 1, 1])
+    b.add(5.6, "NO_VEST", 0.6, [0, 0, 1, 1])
+    assert b.finish() == []
+
+
+def test_interval_exactly_t_long_passes_filter_despite_float_rounding():
+    b = EpisodeBuilder(max_gap_sec=1.0, min_duration_sec=2.0)
+    for t in (0.4, 1.2, 2.0, 2.4):
+        b.add(t, "NO_HARDHAT", 0.6, [0, 0, 1, 1])
+    [ep] = b.finish()
+    assert (ep.start_sec, ep.end_sec) == (0.4, 2.4)
+
+
+def test_same_type_on_two_tracks_gives_two_intervals():
+    b = EpisodeBuilder(max_gap_sec=1.0)
+    b.add(0.0, "NO_HARDHAT", 0.6, [0, 0, 1, 1], track_id=1)
+    b.add(0.0, "NO_HARDHAT", 0.7, [0, 0, 1, 1], track_id=2)
+    b.add(0.2, "NO_HARDHAT", 0.6, [0, 0, 1, 1], track_id=1)
+    eps = b.finish()
+    assert sorted(e.track_id for e in eps) == [1, 2]

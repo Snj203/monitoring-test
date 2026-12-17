@@ -89,6 +89,9 @@ services:
       MODEL_PATH: /models/${MODEL_FILE:-ppe.onnx}
       SAMPLE_FPS: ${SAMPLE_FPS:-5}
       CONF_THRESHOLD: ${CONF_THRESHOLD:-0.4}
+      ORT_THREADS: ${ORT_THREADS:-0}
+      TRACKING_ENABLED: ${TRACKING_ENABLED:-true}
+      MIN_VIOLATION_SEC: ${MIN_VIOLATION_SEC:-2}
     volumes:
       - ./ml/weights:/models:ro
     depends_on:

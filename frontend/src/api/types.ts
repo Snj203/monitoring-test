@@ -43,6 +43,8 @@ export interface FrameBox {
   conf: number
   box: Box
   violation: string | null
+  /** Track id of the person (FR-04); null while unconfirmed or with tracking off, absent in old results. */
+  track?: number | null
 }
 
 /** Boxes of one analysed frame. */

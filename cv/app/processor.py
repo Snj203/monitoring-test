@@ -8,6 +8,7 @@ import cv2
 import numpy as np
 
 from app.detector import Detection, Detector
+from app.tracking import Tracker
 from app.violations import Episode, EpisodeBuilder, violation_type
 
 
@@ -83,7 +84,8 @@ def normalize(box: tuple[float, float, float, float], width: int, height: int) -
 
 
 def process_video(path: Path, detector: Detector, class_map: dict[str, str], sample_fps: float,
-                  max_gap_sec: float) -> ProcessingResult:
+                  max_gap_sec: float, min_duration_sec: float = 0.0,
+                  tracker: Tracker | None = None) -> ProcessingResult:
     """Analyse a video file.
 
     Args:
@@ -92,6 +94,8 @@ def process_video(path: Path, detector: Detector, class_map: dict[str, str], sam
         class_map: Model class name to violation type.
         sample_fps: How many frames per second to analyse; lower is faster (NFR-05).
         max_gap_sec: Gap that still joins hits into one violation interval.
+        min_duration_sec: Time filter T: violations shorter than this are dropped (FR-04); 0 = off.
+        tracker: A new tracker for this video (FR-04); ``None`` groups violations by type only.
 
     Returns:
         Boxes per sampled frame and violation intervals.
@@ -108,7 +112,7 @@ def process_video(path: Path, detector: Detector, class_map: dict[str, str], sam
         width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
         height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
         step = max(1, round(fps / sample_fps))
-        builder = EpisodeBuilder(max_gap_sec)
+        builder = EpisodeBuilder(max_gap_sec, min_duration_sec)
         frames: list[dict[str, Any]] = []
         index = 0
         while True:
@@ -121,7 +125,9 @@ def process_video(path: Path, detector: Detector, class_map: dict[str, str], sam
             if not ok:
                 break
             t = round(index / fps, 3)
-            frames.append({"t": t, "boxes": _collect(detector.detect(frame), frame, t, width, height,
+            detections = detector.detect(frame)
+            track_ids = tracker.update(detections, t) if tracker is not None else None
+            frames.append({"t": t, "boxes": _collect(detections, track_ids, frame, t, width, height,
                                                        class_map, builder)})
             index += 1
         if not frames:
@@ -132,12 +138,17 @@ def process_video(path: Path, detector: Detector, class_map: dict[str, str], sam
         cap.release()
 
 
-def _collect(detections: list[Detection], frame: np.ndarray, t: float, width: int, height: int,
-             class_map: dict[str, str], builder: EpisodeBuilder) -> list[dict[str, Any]]:
+def _collect(detections: list[Detection], track_ids: list[int | None] | None, frame: np.ndarray, t: float,
+             width: int, height: int, class_map: dict[str, str],
+             builder: EpisodeBuilder) -> list[dict[str, Any]]:
     """Convert detections of one frame to player boxes and feed violations to the builder.
+
+    With tracking, a violation counts only on a confirmed track, so a box seen on one frame alone never
+    becomes a violation.
 
     Args:
         detections: Detections on the frame.
+        track_ids: Track id per detection, or ``None`` when tracking is off.
         frame: The frame, kept by the builder for snapshots.
         t: Frame time in seconds.
         width: Frame width.
@@ -150,12 +161,14 @@ def _collect(detections: list[Detection], frame: np.ndarray, t: float, width: in
 
     """
     boxes = []
-    for d in detections:
+    for i, d in enumerate(detections):
         box = normalize(d.box, width, height)
         vtype = violation_type(d, class_map)
-        if vtype is not None:
-            builder.add(t, vtype, d.confidence, box, frame)
-        boxes.append({"cls": d.cls_name, "conf": round(d.confidence, 3), "box": box, "violation": vtype})
+        track = track_ids[i] if track_ids is not None else None
+        if vtype is not None and (track_ids is None or track is not None):
+            builder.add(t, vtype, d.confidence, box, frame, track)
+        boxes.append({"cls": d.cls_name, "conf": round(d.confidence, 3), "box": box, "violation": vtype,
+                      "track": track})
     return boxes
 
 

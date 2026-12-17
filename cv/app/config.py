@@ -7,7 +7,14 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    """All settings of the CV service. Every field can be set with an upper-case environment variable."""
+    """All settings of the CV service. Every field can be set with an upper-case environment variable.
+
+    Detection: ``ort_threads`` is the ONNX Runtime intra-op thread count, 0 = all cores (best on the laptop;
+    on the PC cores − 1 removes the p95 tail, see ``ml/results/``).
+    Tracking (FR-04): ``tracking_enabled`` turns ByteTrack on; ``min_violation_sec`` is the time filter T
+    (0 = off); ``track_lost_sec`` is how long a lost track is kept; ``track_high_conf`` is the ByteTrack
+    threshold for starting tracks, lower boxes only extend existing ones.
+    """
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
@@ -29,8 +36,13 @@ class Settings(BaseSettings):
     input_size: int = 640
     conf_threshold: float = 0.4
     iou_threshold: float = 0.5
+    ort_threads: int = 0
     sample_fps: float = 5.0
     max_gap_sec: float = 1.0
+    tracking_enabled: bool = True
+    min_violation_sec: float = 2.0
+    track_lost_sec: float = 2.0
+    track_high_conf: float = 0.5
 
     worker_enabled: bool = True
 
