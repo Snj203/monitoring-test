@@ -1,0 +1,178 @@
+% !TeX root = ../main.tex
+% =====================================================================
+% Section 2: Aim / Objectives -- 3-4 pages
+% Guideline: clearly formulated goal and specific numbered objectives.
+% Appendix 1 s.3-4: objectives aligned with evaluation ("build an app" is not one);
+% research questions answerable with evidence; stakeholders; FR with IDs, priority,
+% acceptance criteria; NFR with measurable targets; traceability.
+% =====================================================================
+
+\chapter{Aim and Objectives}
+\label{ch:aim}
+
+\section{Aim}
+\label{sec:aim}
+
+To develop and empirically evaluate an on-premise, CPU-only video monitoring system that detects safety and hygiene equipment violations on existing enterprise cameras, reduces false alarms through tracking and temporal filtering, and estimates avoided economic losses for small and medium-sized enterprises in the Kyrgyz Republic.
+
+\section{Objectives}
+\label{sec:objectives}
+
+To achieve the stated aim, the study defines the following specific objectives, each paired with its verification method:
+\begin{enumerate}
+  \item \textbf{Synthesize prior research and existing solutions} to establish hardware, privacy, and operational constraints for SMEs in Kyrgyzstan (evaluated via comparative analysis of commercial/open-source analogs and literature gaps in Chapter~\ref{ch:problems}).
+  \item \textbf{Prepare and harmonize multi-source datasets} covering industrial PPE (hard hat, vest) and sanitary hygiene items (head cover, mask, gloves) alongside staged multi-camera violation recordings (evaluated via class-mapping consistency, license compliance, and annotated ground-truth video intervals).
+  \item \textbf{Benchmark lightweight object detectors and CPU runtimes} across model families, quantization precisions, and input resolutions to identify a configuration meeting accuracy ($\text{mAP}@0.5 \ge 0.80$) and throughput ($\ge 10\text{ FPS}$ per camera) targets on standard CPU hardware (evaluated via Experiment E1 and condition stress-tests E3).
+  \item \textbf{Design and evaluate a tracking and temporal filtering pipeline} to suppress transient false positives while bounding notification latency (evaluated via Experiment E2 comparing frame-by-frame detection against ByteTrack with sliding-window time thresholds $T$).
+  \item \textbf{Integrate the detection, rule-engine, privacy-blurring, and incident-review workflows} into a localized on-premise web application (evaluated via functional acceptance testing against FR-01--FR-17 and non-functional benchmarks NFR-01--NFR-12).
+  \item \textbf{Quantify the economic viability of deployment} for Kyrgyz SMEs by modeling prevented direct and indirect losses against system ownership costs (evaluated via scenario modeling M1 with sensitivity analysis).
+\end{enumerate}
+
+\section{Research Questions}
+\label{sec:rq}
+
+The experimental and analytical evaluation is structured around three research questions:
+\begin{description}
+  \item[RQ1.] Can a CPU-only system detect missing safety and hygiene items accurately and fast enough on hardware affordable for small and medium-sized enterprises? Specifically, can it achieve $\text{mAP}@0.5 \ge 0.80$ for primary equipment classes at $\ge 10\text{ FPS}$ per camera on standard CPU hardware? (Evaluated in Experiment E1 and E3).
+  \item[RQ2.] How much do person tracking and a sliding-window time filter reduce false alarms per hour compared with frame-by-frame detection, and how much notification delay do they introduce across time thresholds $T \in \{1, 2, 3, 5\}\text{ s}$? (Evaluated in Experiment E2).
+  \item[RQ3.] What annual losses could early automatic detection of missing safety and hygiene equipment help Kyrgyz enterprises avoid compared with the total cost of deploying and operating the system? (Evaluated in Economic Model M1).
+\end{description}
+
+\section{Scope and Limitations}
+\label{sec:scope}
+
+The study covers three facility types grouped into two equipment rule sets:
+\begin{itemize}
+  \item \textbf{Primary scope (industrial PPE set):} construction/mining and manufacturing plants, checking compliance for hard hats and high-visibility vests.
+  \item \textbf{Secondary scope (sanitary hygiene set):} food processing and agro-industrial facilities, checking compliance for head covers, masks, and gloves.
+\end{itemize}
+
+Several boundaries define the limitations of this work:
+\begin{itemize}
+  \item \textbf{Out of scope:} forklift-to-pedestrian proximity estimation, intrusion into restricted danger zones, fall detection, and biometric facial recognition.
+  \item \textbf{Data and validation constraints:} due to the absence of a partner enterprise for live production deployment, detection models are trained and tested on open datasets, while temporal alert behavior is evaluated on staged multi-camera recordings following scripted scenarios.
+  \item \textbf{Economic modeling constraints:} because enterprise-level longitudinal incident records are unavailable, the economic impact is estimated using public national statistics and published international cost ratios presented across conservative, baseline, and optimistic scenarios.
+\end{itemize}
+
+\section{Stakeholders and Roles}
+\label{sec:stakeholders}
+
+Table~\ref{tab:stakeholders_roles} outlines the key organizational stakeholders, their operational interests, and their corresponding access roles within the system. Workers captured in camera feeds are passive subjects rather than system users; their interests are protected through on-premise processing, automatic face blurring, and human verification prior to any administrative action.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}p{4.0cm}p{3.0cm}p{5.4cm}@{}}
+\toprule
+\tabhead{Stakeholder} & \tabhead{Role in the system} & \tabhead{Interest} \\
+\midrule
+Occupational safety officer & Responsible officer & Learn about violations quickly, few false alarms \\
+Sanitary control officer & Responsible officer & Check head covers, masks and gloves in clean zones \\
+Site manager & Manager & Statistics, reports, costs \\
+Administrator / IT & Administrator & Easy installation, runs without a GPU, security \\
+Workers (people in the frame) & --- & Safety without surveillance or automatic penalties \\
+Company & --- & Fewer injuries, fines and product recalls, low-cost deployment \\
+\bottomrule
+\end{tabular}
+\caption{Stakeholders, their roles in the system and their interests. The occupational safety officer and the sanitary control officer share one role; each receives notifications for their own zones.}
+\label{tab:stakeholders_roles}
+\end{table}
+
+\section{Functional Requirements}
+\label{sec:fr}
+
+\begingroup
+\small
+\begin{longtable}{@{}p{1.2cm}p{4.2cm}p{2.3cm}p{3.8cm}p{1.0cm}@{}}
+\caption{Core functional requirements (priority Must). MVP marks the part shown at the first pre-defense.}\label{tab:fr}\\
+\toprule
+\tabhead{ID} & \tabhead{Feature} & \tabhead{Role} & \tabhead{Acceptance criterion} & \tabhead{MVP} \\
+\midrule
+\endfirsthead
+\toprule
+\tabhead{ID} & \tabhead{Feature} & \tabhead{Role} & \tabhead{Acceptance criterion} & \tabhead{MVP} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+FR-01 & Video upload (MP4/AVI/MOV, up to 500 MB) and asynchronous processing with status ``queued $\to$ processing $\to$ done'' & Responsible officer & A one-minute 720p video is processed; a file in the wrong format is rejected with a clear error & Yes \\
+FR-02 & Detection of people and items: industrial set (hard hat, vest), priority 1; sanitary set (head cover, mask, gloves), priority 2 & --- & Accuracy meets NFR-03 for each class & Yes (industrial) \\
+FR-03 & Result view: video with bounding boxes, list of violations with snapshots, jump to the moment in the video & Responsible officer & Clicking a violation jumps the video to the right second & Yes \\
+FR-04 & Person tracking and time threshold: one violation by one person = one incident & --- & On reference videos, the number of incidents matches manual labels within $\pm$10\% & Yes \\
+FR-05 & Login, roles (administrator, responsible officer, manager), server-side permission checks & All & A manager gets a 403 error when trying to change an incident & \\
+FR-06 & User management: create, assign a role, block & Administrator & A blocked user cannot log in & \\
+FR-07 & Incident log: statuses, comments, change history, filters & Responsible officer & Only allowed status transitions are possible (Section~\ref{sec:lifecycle}); the history shows who changed what and when & \\
+FR-08 & Cameras: add an IP camera (RTSP) or a webcam, status ``online / no signal'' & Administrator & Signal loss is shown within 30 s & \\
+FR-09 & Live camera view with bounding boxes & Responsible officer & Image delay $\le$ 2 s on the local network & \\
+FR-10 & Automatic incident creation from live cameras & --- & NFR-02 is met & \\
+FR-11 & Zones: draw a zone on the frame, select the required items, templates ``construction site'', ``workshop'' (hard hat + vest) and ``food workshop'' (head cover + mask + gloves) based on Kyrgyz standards and TR CU 021/2011 & Administrator & A person without a hard hat in a zone where a hard hat is not required does not trigger an incident (automated test on a reference video) & \\
+FR-12 & Telegram: account linking with a one-time code, zone subscriptions, notification with a snapshot, camera and zone, a digest when many violations happen at once, a no-snapshot mode (text and a link to the snapshot on the company server) & Responsible officer & NFR-02 is met; 10 violations within one minute arrive as one message; in no-snapshot mode no image is sent to Telegram & \\
+FR-13 & Dashboard: violations by day, zone, item set and item type, false alarm rate & Manager & Dashboard numbers match the incident log (integration test) & \\
+FR-14 & Face blurring on stored snapshots, no identity recognition & --- & NFR-08 is met & \\
+FR-15 & Snapshot retention period with automatic deletion & Administrator & A snapshot older than the retention period is deleted (test with mocked time) & \\
+FR-16 & Audit log: logins, snapshot views, status and settings changes & Administrator & Every such action creates an entry; entries cannot be edited through the interface & \\
+FR-17 & Interface in Kyrgyz and Russian & All & A script finds no untranslated interface strings & \\
+\end{longtable}
+\endgroup
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}p{1.2cm}p{6.2cm}p{5.4cm}@{}}
+\toprule
+\tabhead{ID} & \tabhead{Feature} & \tabhead{Value} \\
+\midrule
+FR-18 & ``Confirm / False alarm'' buttons directly in Telegram & The responsible officer does not need to open the website \\
+FR-19 & Report for a period in PDF / Excel & For management and inspections \\
+FR-20 & Rule schedule (shifts, weekends) & Fewer alarms outside working hours \\
+FR-21 & Heatmap of violations on the frame & Shows where violations happen most often \\
+FR-22 & Weekly digest for the manager in Telegram & The manager does not need to log in \\
+FR-23 & More classes: goggles, ear protection, safety shoes, workwear & More use cases \\
+FR-24 & Danger zones: entry into a restricted zone, a person near machinery & Another common cause of injuries \\
+FR-25 & Fall detection & Fast help for the injured person \\
+FR-26 & Retraining the model on frames marked as false alarms & The model improves over time \\
+FR-27 & WhatsApp notifications & WhatsApp is widely used in Kyrgyzstan, but its API is paid \\
+FR-28 & English interface & For international companies \\
+FR-29 & Multiple companies in one system & A step toward a cloud service \\
+\bottomrule
+\end{tabular}
+\caption{Optional functional requirements (priority Should / Could), started only after the core is finished and tested.}
+\label{tab:fr_optional}
+\end{table}
+
+\section{Non-Functional Requirements}
+\label{sec:nfr}
+
+\begingroup
+\small
+\begin{longtable}{@{}p{1.4cm}p{2.3cm}p{5.6cm}p{3.5cm}@{}}
+\caption{Non-functional requirements with measurable targets.}\label{tab:nfr}\\
+\toprule
+\tabhead{ID} & \tabhead{Quality} & \tabhead{Requirement} & \tabhead{How it is verified} \\
+\midrule
+\endfirsthead
+\toprule
+\tabhead{ID} & \tabhead{Quality} & \tabhead{Requirement} & \tabhead{How it is verified} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+NFR-01 & Performance & $\ge$ 10 fps for one camera at 640 px input on a 4 vCPU server without a GPU (target value for RQ1) & FPS measurement script, E1 \\
+NFR-02 & Latency & The Telegram notification arrives $\le$ 5 s after the threshold is reached (p95) & Timestamps in the log, E4 \\
+NFR-03 & Accuracy & mAP@0.5 $\ge$ 0.80 for hard hat, vest, head cover and mask on the test set; for gloves the value is reported without a threshold, because they are small objects & Model evaluation, E1 \\
+NFR-04 & False alarms & $\le$ 2 per hour per camera on test videos; at least 2 times fewer than without tracking and the filter & E2 \\
+NFR-05 & File processing & A one-minute 720p video is processed in $\le$ 3 min on a CPU & Measurement \\
+NFR-06 & Reliability & If the backend is down, events are not lost (they stay in the queue) & Integration test with the backend stopped \\
+NFR-07 & Security & HTTPS only; passwords stored as bcrypt hashes; camera passwords encrypted; OWASP ZAP scan with no High findings & Scan and automated tests \\
+NFR-08 & Privacy & Faces are blurred on stored snapshots, $\le$ 5\% of faces missed on the test set; snapshots are kept for 30 days (configurable) & Test on a set with faces \\
+NFR-09 & Usability & SUS $\ge$ 70 as rated by 3--5 occupational safety or sanitary control specialists & E5 \\
+NFR-10 & Accessibility & Lighthouse Accessibility $\ge$ 90; all features are available from the keyboard & Lighthouse / axe \\
+NFR-11 & Reproducibility & Runs on a clean machine with one command following the README, in no more than 15 min & Check on a clean virtual machine \\
+NFR-12 & Maintainability & Test coverage of backend business logic $\ge$ 70\% (not the only quality metric) & JaCoCo \\
+\end{longtable}
+\endgroup
+
+\section{Success Criteria and Traceability}
+\label{sec:success}
+
+The project is considered successful if the integrated system satisfies all Must-have functional requirements (FR-01--FR-17) and meets the quantitative performance thresholds defined in NFR-01--NFR-12. Specifically, technical viability requires achieving $\text{mAP}@0.5 \ge 0.80$ at $\ge 10\text{ FPS}$ on CPU hardware (RQ1), demonstrating a measurable drop in false alarms per hour without excessive notification delay (RQ2), and establishing positive net economic benefit across baseline scenarios for Kyrgyz SMEs (RQ3). Detailed mappings from individual requirements to test cases and experimental runs are provided in the traceability matrix in the Appendix.

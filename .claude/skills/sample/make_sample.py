@@ -44,7 +44,7 @@ def git(repo: Path, *args: str) -> str:
 
 
 # Working notes between the laptop and PC sessions; they never go into samples or the final repository.
-EXCLUDED = {"talk.md", "split.md"}
+EXCLUDED = {"talk.md", "split.md", "results.md"}
 
 
 def repo_files(repo: Path) -> list[str]:

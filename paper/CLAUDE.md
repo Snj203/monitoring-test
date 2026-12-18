@@ -15,6 +15,6 @@ Local MiKTeX + LaTeX Workshop (default latexmk recipe). From `cur/`: `latexmk -p
 
 ## Text and AI
 
-Claude may draft text in `cur/`: the user rewrites it by hand later. The 70/30 limit applies only to the final report, not to the pre-defense. Start every drafted block with `% AI-draft` so the user sees what is still to rewrite; the marker is removed after rewriting.
+Claude may draft text in `cur/`: the user rewrites it by hand later. The 70/30 limit (plagiarism + AI-generated ≤ 30 %) also applies at Pre-defence I: the official template (`../../../FEI Pre-defence I presentation template.pdf`) asks for the originality percentage and AI prompt records. Start every drafted block with `% AI-draft` so the user sees what is still to rewrite; the marker is removed after rewriting.
 
 Every factual claim and statistic needs a citation. Don't invent references: only sources the user gave, sources from `old/`, or ones checked online; record DOI or URL in `references.bib`.

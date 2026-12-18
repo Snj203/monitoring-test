@@ -1,0 +1,202 @@
+%----------------------------------------------------------------------------------------
+% Diploma thesis, Ala-Too International University, FEI, 2026-2027
+% Based on the MastersDoctoralThesis template (LaTeXTemplates.com, CC BY-NC-SA 3.0),
+% the same one used for the research proposal in old/.
+% Compiler: pdfLaTeX + BibTeX (Overleaf default). Structure: 5 sections required by
+% the FEI Diploma Guideline (27 Oct 2026); main body >= 20 pages.
+%----------------------------------------------------------------------------------------
+
+\RequirePackage[T2A,T1]{fontenc} % before the class: babel needs a Cyrillic encoding when it loads
+
+\documentclass[
+11pt,
+russian, % Cyrillic abstracts (Russian; Kyrgyz is typeset with Russian hyphenation)
+english, % main language: must be the last language option
+singlespacing,
+headsepline,
+]{MastersDoctoralThesis}
+
+\usepackage[nottoc]{tocbibind}
+\usepackage{xcolor}
+\usepackage[utf8]{inputenc}
+% fontenc T2A,T1 is loaded before \documentclass: T2A covers Russian and Kyrgyz letters, T1 is the default
+
+\usepackage{mathpazo} % Palatino for Latin text; Cyrillic falls back to Computer Modern
+
+\usepackage[backend=bibtex,style=authoryear,natbib=true]{biblatex}
+\addbibresource{references.bib}
+\newcommand{\tabhead}[1]{\textbf{#1}}
+
+\usepackage[autostyle=true]{csquotes}
+
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{tabularx}
+\usepackage{longtable}
+
+%----------------------------------------------------------------------------------------
+%	MARGINS
+%----------------------------------------------------------------------------------------
+
+\geometry{
+	paper=a4paper,
+	inner=2.5cm,
+	outer=3.8cm,
+	bindingoffset=.5cm,
+	top=1.5cm,
+	bottom=1.5cm,
+}
+
+%----------------------------------------------------------------------------------------
+%	THESIS INFORMATION
+%----------------------------------------------------------------------------------------
+
+\thesistitle{System for Monitoring Occupational Safety and Sanitary Compliance at Production Sites}
+\supervisor{[Azhar Kazakbaeva]} % CHECK
+\examiner{}
+\degree{Bachelor}
+\author{Sanzhar \textsc{Minbaev}}
+\addresses{}
+\keywords{occupational safety, PPE detection, food hygiene, computer vision, CPU inference, object tracking}
+\university{Ala-Too International University}
+\department{Department of Computer Science} % CHECK
+\faculty{Faculty of Engineering and Informatics}
+
+\AtBeginDocument{
+\hypersetup{pdftitle=\ttitle}
+\hypersetup{pdfauthor=\authorname}
+\hypersetup{pdfkeywords=\keywordnames}
+}
+
+\begin{document}
+
+\frontmatter
+\pagestyle{plain}
+
+%----------------------------------------------------------------------------------------
+%	TITLE PAGE
+%----------------------------------------------------------------------------------------
+
+\begin{titlepage}
+\begin{center}
+
+\vspace*{.06\textheight}
+{\scshape\LARGE \univname\par}\vspace{1.5cm}
+
+\HRule \\[0.4cm]
+{\huge \bfseries \ttitle\par}\vspace{0.4cm}
+\HRule \\[1.5cm]
+
+\begin{minipage}[t]{0.4\textwidth}
+\begin{flushleft} \large
+\emph{Author:}\\
+\authorname
+\end{flushleft}
+\end{minipage}
+\begin{minipage}[t]{0.4\textwidth}
+\begin{flushright} \large
+\emph{Supervisor:}\\
+\supname
+\end{flushright}
+\end{minipage}\\[3cm]
+
+\vfill
+
+\large \textit{A thesis submitted for the degree of \degreename}\\[0.3cm]
+\textit{in the}\\[0.4cm]
+\facname\\\deptname\\[2cm]
+
+\vfill
+
+{\large [June 2027]}\\[4cm] % CHECK
+
+\vfill
+\end{center}
+\end{titlepage}
+
+%----------------------------------------------------------------------------------------
+%	DECLARATION OF AUTHORSHIP
+%----------------------------------------------------------------------------------------
+
+\begin{declaration}
+\addchaptertocentry{\authorshipname}
+\noindent I, \authorname, declare that this thesis titled \enquote{\ttitle} and the work presented in it are my own. I confirm that:
+
+\begin{itemize}
+\item This work was done wholly while in candidature for a degree at this university.
+\item Where I have consulted the published work of others, this is always clearly attributed.
+\item Where I have quoted from the work of others, the source is always given.
+\item I have acknowledged all main sources of help.
+\item The use of AI tools is disclosed in Appendix~\ref{app:ai}.
+\end{itemize}
+
+\noindent Signed:\\
+\rule[0.5em]{25em}{0.5pt}
+
+\noindent Date:\\
+\rule[0.5em]{25em}{0.5pt}
+\end{declaration}
+
+\cleardoublepage
+
+%----------------------------------------------------------------------------------------
+%	QUOTATION PAGE
+%-----------------------------------------------------------------------------------------
+\enquote{Although human life is priceless, we always act as if something had an even greater price than life... but what is that something?} - Antoine de Saint-Exupéry's 1931 novel Night Flight (Chapter 14).
+
+
+%----------------------------------------------------------------------------------------
+%	ABSTRACTS (English, Russian, Kyrgyz) 
+%----------------------------------------------------------------------------------------
+
+\input{frontmatter/abstract_en}
+\input{frontmatter/abstract_ru}
+\input{frontmatter/abstract_ky}
+
+%----------------------------------------------------------------------------------------
+%	ACKNOWLEDGEMENTS (optional)
+%----------------------------------------------------------------------------------------
+%CHECK
+\begin{acknowledgements}
+\addchaptertocentry{\acknowledgementname}
+I would like to express my special thanks of gratitude to my supervisor Dr. Ruslan Isaev, as well as our master program teachers, who gave me the opportunity to do this wonderful project on the topic "Automated Speech Recognition System for Kyrgyz Language," which is helping me in doing a lot of Research and come to know about so many new things\ldots
+\end{acknowledgements}
+
+%----------------------------------------------------------------------------------------
+%	CONTENTS, LISTS, ABBREVIATIONS
+%----------------------------------------------------------------------------------------
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\input{frontmatter/abbreviations}
+
+%----------------------------------------------------------------------------------------
+%	MAIN BODY: 5 sections fixed by the guideline
+%----------------------------------------------------------------------------------------
+
+\mainmatter
+\pagestyle{thesis}
+
+\include{sections/section1_problems}
+\include{sections/section2_aim}
+\include{sections/section3_methods}
+\include{sections/section4_outcomes}
+\include{sections/section5_application}
+
+%----------------------------------------------------------------------------------------
+%	APPENDICES
+%----------------------------------------------------------------------------------------
+
+\appendix
+
+\include{appendices/appendix_ai}
+
+%----------------------------------------------------------------------------------------
+%	BIBLIOGRAPHY
+%----------------------------------------------------------------------------------------
+
+\printbibliography[heading=bibintoc]
+
+\end{document}

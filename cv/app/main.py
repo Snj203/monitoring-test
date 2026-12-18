@@ -28,7 +28,8 @@ def build_worker() -> QueueWorker:
 
     def detector() -> OnnxYoloDetector:
         """Load the ONNX model from settings."""
-        return OnnxYoloDetector(s.model_path, s.input_size, s.conf_threshold, s.iou_threshold, s.ort_threads)
+        return OnnxYoloDetector(s.model_path, s.input_size, s.conf_threshold, s.iou_threshold, s.ort_threads,
+                                s.cross_class_iou)
 
     def tracker() -> Tracker:
         """Create a new head tracker for one video (FR-04)."""

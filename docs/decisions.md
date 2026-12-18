@@ -12,6 +12,12 @@ Format:
 - Consequences: licenses, risks, what to measure
 ```
 
+## 2026-12-17 — One class per head: head/helmet suppression (FR-02, laptop)
+- Context: NMS runs per class, so on real videos one head sometimes gets both a `head` and a `helmet` box; the `head` box makes a worker in a hard hat a violation. Found on the demo videos (laptop), measured by the PC on the HHW test split (`ml/eval_overlap.py`, `ml/results/overlap_hhw.md`).
+- Options: fix in the model (more data, retrain) / class-agnostic NMS for all classes / suppress only conflicting pairs after per-class NMS.
+- Chosen: after per-class NMS, of every `head`/`helmet` pair with IoU ≥ 0.5 keep only the more confident box (`suppress_cross_class` in `cv/app/detector.py`, setting `CROSS_CLASS_IOU`, default 0.5, 0 = off). Class-agnostic NMS for everything would also merge future pairs that should coexist (`person` and `vest`). Retraining is not worth it: at conf 0.4 the test split has only 3 such pairs; the problem is the domain shift to real videos.
+- Consequences: on the test split (conf 0.4) conflict pairs 3 → 0, false violations 5 → 4, missed violations unchanged (44); results are the same for IoU 0.3–0.7. Pairs are listed in `CONFLICTING_PAIRS` — sanitary classes (e.g. `head` vs `head_cover`) get added there. E2/E3 can turn it off with `CROSS_CLASS_IOU=0`.
+
 ## 2026-12-17 — Person tracking and time filter (FR-04, laptop)
 - Context: FR-04 needs one incident per person and violation; E2 compares frame-by-frame detection, tracking, and tracking + time filter T. The model has only `head` and `helmet`, no `person`.
 - Options: ByteTrack from `supervision` (deprecated in 0.28, removed in 0.31) / `supervision` pinned to 0.30.9 / `trackers` 2.7 (Roboflow, Apache-2.0, the maintained successor) / own implementation.

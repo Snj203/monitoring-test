@@ -1,0 +1,157 @@
+% !TeX root = ../main.tex
+% =====================================================================
+% Section 3: Methods & Material -- 6-11 pages
+% Guideline: system architecture, infrastructure (facilities), MVP, budget/resources (funds).
+% Appendix 1 s.5-7: diagrams matching the implementation (context, container, component,
+% sequence, state, deployment), technology choice vs alternatives, data and interfaces,
+% UI flows, security threats and controls, privacy and ethics, accessibility.
+% =====================================================================
+
+\chapter{Methods and Material}
+\label{ch:methods}
+
+\section{System Architecture}
+\label{sec:architecture}
+
+The system is designed as a modular on-premise web application deployed on an enterprise server without external cloud dependencies. Figure~\ref{fig:pipeline} illustrates the end-to-end processing pipeline from camera ingestion to human incident review. Video streams from existing IP cameras or recorded files are decoded and passed to a CPU-based object detector that locates people and safety or hygiene items. A multi-object tracker assigns temporary identifiers to individuals across frames, and a rule engine evaluates whether any required item is missing within configured zones for longer than a threshold $T$. When a violation is triggered, the system blurs detected faces on the evidence frame, persists the incident record, and dispatches an alert to the responsible operator for confirmation or rejection.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=7mm and 8mm,
+  box/.style={draw, rounded corners, align=center, text width=3.3cm, minimum height=1.4cm, font=\small},
+  arrow/.style={-{Stealth[length=2.5mm]}, thick}
+]
+\node[box] (cam) {\textbf{1. Cameras}\\ existing cameras or video files};
+\node[box, right=of cam] (det) {\textbf{2. Detection}\\ people and items (CPU)};
+\node[box, right=of det] (trk) {\textbf{3. Tracking}\\ temporary ID for each person};
+\node[box, below=of trk] (rule) {\textbf{4. Rules}\\ item missing longer than set time?};
+\node[box, left=of rule] (inc) {\textbf{5. Incident}\\ blurred snapshot, alert};
+\node[box, left=of inc] (hum) {\textbf{6. Review}\\ confirm or reject, dashboard};
+\draw[arrow] (cam) -- (det);
+\draw[arrow] (det) -- (trk);
+\draw[arrow] (trk) -- (rule);
+\draw[arrow] (rule) -- (inc);
+\draw[arrow] (inc) -- (hum);
+\end{tikzpicture}
+\caption{End-to-end processing pipeline of the monitoring system.}
+\label{fig:pipeline}
+\end{figure}
+
+% TODO: Insert C4 Context and Container diagrams (figures/c4_context.png, figures/c4_container.png)
+% showing video ingestion workers, message broker, backend API, database, and web frontend.
+
+\subsection{Main Workflow}
+\label{sec:workflow}
+% TODO: Insert sequence diagram "violation in frame -> tracking & timer -> face blur -> incident -> notification -> human confirmation".
+
+\subsection{Incident Life Cycle}
+\label{sec:lifecycle}
+% TODO: Insert state diagram: New -> Confirmed / False Alarm -> Closed.
+
+\section{Technology Selection}
+\label{sec:technology}
+% TODO (author): populate table (Component / Selected Choice / Alternatives Considered / Project-Specific Justification)
+% based on docs/decisions.md (e.g., ONNX Runtime / OpenVINO vs PyTorch, ByteTrack vs DeepSORT, FastAPI/Django, PostgreSQL, RabbitMQ, React/Vue).
+
+\section{Data Model and Interfaces}
+\label{sec:data}
+% TODO: Insert ER diagram, database schema notes (migrations, indexes),
+% REST API endpoints (OpenAPI), WebSocket real-time alerts, and message broker contracts (AsyncAPI).
+
+\section{Datasets and Detection Models}
+\label{sec:models}
+
+\subsection{Image Datasets and Staged Video Recordings}
+Detection models are trained on open-access datasets harmonized into two item rule sets:
+\begin{itemize}
+  \item \textbf{Industrial PPE set:} the Hard Hat Workers dataset containing 7,041 annotated images of heads, hard hats, and people \citep{hardhatworkers}, combined with relevant classes from the SH17 dataset \citep{ahmad2025sh17}.
+  \item \textbf{Sanitary hygiene set:} head cover, mask, and glove annotations extracted from SH17 \citep{ahmad2025sh17} and the public hygiene dataset compiled by \citet{alashrafi2025benchmarking}.
+\end{itemize}
+
+Class labels across sources are mapped to a unified taxonomy, and dataset licenses are verified prior to use (for instance, SH17 permits non-commercial research use, which satisfies the scope of this study). Images are partitioned into training, validation, and test splits in a 70/15/15 ratio, grouping sequential frames from the same source video within a single split to prevent data leakage.
+
+Because public datasets consist of static images rather than continuous violation episodes, staged recordings are produced to evaluate temporal alerting (RQ2). Volunteers perform scripted scenarios in front of two to three cameras positioned at varying heights and viewing angles: normal compliance with all required equipment, brief removal of an item for a few seconds, prolonged non-compliance, group movement, and partial occlusion behind equipment. Approximately three hours of video are recorded per equipment set, and the exact start and end timestamps of every violation interval are annotated manually as ground truth.
+
+\subsection{Detection Models and CPU Inference}
+Experiment E1 compares lightweight architectures from three detector families: Ultralytics YOLO \citep{jocher2023ultralytics}, YOLOX \citep{ge2021yolox}, and RT-DETR \citep{zhao2024detrs}. All models are initialized from COCO-pretrained checkpoints and fine-tuned using identical epoch counts and data augmentation pipelines. To identify the optimal CPU execution path, each trained model is exported and benchmarked across three inference runtimes—PyTorch, ONNX Runtime, and OpenVINO—under both 32-bit floating-point (FP32) and 8-bit quantized (INT8) precisions, and at input resolutions of $416 \times 416$ and $640 \times 640$ pixels. Inference speed is measured over 1,000 frames following a warm-up phase on two target CPU configurations: a virtual server with 4 vCPUs (no GPU) and a standard office workstation. Final model selection balances detection accuracy ($\text{mAP}@0.5 \ge 0.80$), CPU throughput ($\ge 10\text{ FPS}$ per camera), and software license compatibility.
+
+\subsection{Tracking and Temporal Filter}
+To associate detections across frames without biometric identification, ByteTrack \citep{zhang2022bytetrack} assigns a temporary track identifier to each detected person. Within each active person bounding box, the rule engine verifies whether required items are detected in their expected anatomical regions (head, torso, or hands) inside configured polygon zones. A violation event is triggered only when a required item is absent across the majority of frames within a sliding time window exceeding threshold $T$, consolidating continuous non-compliance by one person into a single incident. Experiment E2 evaluates three configurations on the staged recordings: (1) frame-by-frame detection emitting an alert for every second with a missing item; (2) person tracking without temporal filtering; and (3) person tracking combined with sliding-window thresholds $T \in \{1, 2, 3, 5\}\text{ s}$.
+
+\section{Evaluation Methodology}
+\label{sec:evaluation}
+
+\subsection{Conceptual Framework and Research Design}
+Figure~\ref{fig:framework} illustrates the conceptual framework linking technical system parameters to operational and economic outcomes. Camera streams are processed by the detection module, whose accuracy and speed depend on model architecture, runtime, input resolution, and CPU hardware (RQ1). Tracking and temporal filtering convert frame-level predictions into violation alerts governed by threshold $T$ (RQ2). Confirmed incidents enable timely corrective feedback to workers, reducing non-compliance, workplace injuries, downtime, and regulatory fines, which are weighed against deployment and operational costs (RQ3). Environmental factors—including lighting, camera distance, occlusion, and facility type—act as moderating conditions across the pipeline.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=7mm and 8mm,
+  box/.style={draw, rounded corners, align=center, text width=3.3cm, minimum height=1.4cm, font=\small},
+  arrow/.style={-{Stealth[length=2.5mm]}, thick}
+]
+\node[box] (vid) {\textbf{Video}\\ open datasets, staged recordings};
+\node[box, right=of vid] (det) {\textbf{Detection (RQ1)}\\ model, runtime, input size, CPU};
+\node[box, right=of det] (trk) {\textbf{Tracking (RQ2)}\\ tracker, time threshold $T$};
+\node[box, below=of trk] (alr) {\textbf{Alerts (RQ2)}\\ false alarms, delay, recall};
+\node[box, left=of alr] (rev) {\textbf{Response}\\ review, feedback to workers};
+\node[box, left=of rev] (out) {\textbf{Outcomes (RQ3)}\\ avoided losses vs.\ system cost};
+\node[draw, dashed, rounded corners, below=of rev, text width=11.9cm, align=center, font=\small] {Conditions: lighting, distance, occlusion, facility type};
+\draw[arrow] (vid) -- (det);
+\draw[arrow] (det) -- (trk);
+\draw[arrow] (trk) -- (alr);
+\draw[arrow] (alr) -- (rev);
+\draw[arrow] (rev) -- (out);
+\end{tikzpicture}
+\caption{Conceptual framework linking system components, research questions, and outcomes.}
+\label{fig:framework}
+\end{figure}
+
+The study adopts a quantitative experimental design for RQ1 and RQ2, varying one independent factor at a time under controlled conditions \citep{creswell2018research}, combined with a secondary-data scenario model for RQ3. Table~\ref{tab:rqmethods} maps each research question to its data sources, experimental procedures, and evaluation metrics.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}p{1.0cm}p{3.5cm}p{4.4cm}p{3.7cm}@{}}
+\toprule
+\tabhead{RQ} & \tabhead{Data} & \tabhead{Method} & \tabhead{Metrics} \\
+\midrule
+RQ1 & Test sets of open datasets & E1: models, runtimes and input sizes compared on CPU; E3: accuracy by conditions & mAP@0.5, mAP@0.5:0.95, FPS, CPU load \\
+RQ2 & Staged recordings with annotated violations & E2: frame-by-frame detection vs.\ tracking with time filter & False alarms per hour, event recall, alert delay \\
+RQ3 & Statistics, published studies, local prices & Scenario model M1 with sensitivity analysis & Avoided losses per year, payback period \\
+\bottomrule
+\end{tabular}
+\caption{Mapping of research questions to data sources, methods, and metrics.}
+\label{tab:rqmethods}
+\end{table}
+
+\subsection{Experimental Metrics and Economic Model}
+Detection performance in E1 is measured using precision, recall, $\text{mAP}@0.5$, and $\text{mAP}@0.5:0.95$ following COCO evaluation protocols \citep{lin2014coco}, alongside throughput (FPS), per-frame latency, CPU utilization, and memory footprint. Alert performance in E2 is evaluated against annotated ground-truth intervals using three event-level metrics: false alarms per hour per camera, event recall, and alert delay (elapsed time from violation onset to notification). Experiment E3 stratifies detection accuracy across lighting levels, camera distances, and culturally specific headwear (such as caps and traditional Kyrgyz kalpaks) to identify failure modes.
+% TODO (author): add brief subsections/descriptions for E4 (end-to-end system/load test) and E5 (usability/acceptance check) if included in your plan.
+
+For the economic model (M1), baseline injury rates and incident counts are drawn from the National Statistical Committee \citep{nsc_kg_sdg881} and reports of the Ministry of Labour of the Kyrgyz Republic \citep{economistkg2025injuries, economistkg2025compensation, economistkg2025fines}. Indirect cost multipliers and behavioral intervention effects are parameterized as bounded ranges from published occupational safety studies \citep{hse1997costs, braunig2013rop, komaki1978behavioral, ilo_dw2_evaluation}, while total cost of ownership reflects local server hardware, setup, and operator review time.
+
+\subsection{Reliability and Validity}
+Experimental reliability is maintained through deterministic dataset splits, fixed random seeds, identical benchmark hardware, and repeated measurements; final model training runs are repeated three times to report mean and standard deviation. Internal validity in E2 is ensured by evaluating all tracking and threshold variants on identical video sequences. Regarding external validity, staged recordings and public datasets differ from active industrial floors; to mitigate domain shift, the test set incorporates images from sources excluded during training, and residual generalization limits are explicitly documented.
+
+\section{Security, Privacy and Ethics}
+\label{sec:security}
+
+Because workplace video monitoring carries psychological and privacy risks, privacy-by-design and ethical safeguards are embedded into the system:
+\begin{itemize}
+  \item \textbf{Data minimization and on-premise processing:} video streams are processed locally within the enterprise network without cloud transmission, and raw non-incident video is not retained by the analytics service.
+  \item \textbf{Automatic face blurring and non-identification:} face regions are automatically blurred on all stored incident snapshots and figures; the system performs no facial recognition and assigns only ephemeral track IDs.
+  \item \textbf{Human-in-the-loop governance:} the system is intended strictly for safety and hygiene prevention rather than productivity surveillance or automated disciplinary action, and every generated incident requires verification by an authorized human operator.
+  \item \textbf{Dataset licensing and compliance:} open datasets are used strictly within their license terms, and local deployment aligns with personal data protection requirements under the legislation of the Kyrgyz Republic.
+\end{itemize}
+% TODO (author): add threat/control summary table, Digital Code of KR legal basis details, retention/deletion policy, and UI accessibility notes.
+
+\section{Minimum Viable Product}
+\label{sec:mvp}
+% TODO (author): describe MVP capabilities demonstrated at the 1st pre-defense and insert interface screenshots.
+
+\section{Facilities and Budget}
+\label{sec:budget}
+% TODO (author): list development/benchmark hardware and software tools (facilities), project budget table (funds), and estimated enterprise deployment cost.

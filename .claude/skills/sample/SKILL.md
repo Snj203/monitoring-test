@@ -14,6 +14,6 @@ Stage description: $ARGUMENTS
    `python .claude/skills/sample/make_sample.py "<description>"`
 5. Report in Russian: which `sampleN` was created, file count, the INDEX.md row.
 
-`talk.md` and `split.md` (working notes between machines) are never copied.
+`talk.md`, `split.md` and `results.md` (working notes) are never copied.
 
 Never delete or change existing sample folders. Never touch `../safety-monitoring/`.

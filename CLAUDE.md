@@ -44,10 +44,10 @@ Controllers never call repositories directly. One interface + one `...Impl` clas
 - Server-side checks for every role restriction; a test that expects 403.
 - No secrets in git: `.env` is ignored, `.env.example` lists the keys.
 - Third-party datasets and models: record the license in `docs/decisions.md` (Ultralytics is AGPL-3.0, SH17 is non-commercial only — keep that visible).
-- Code comments, identifiers, commit messages and docs in English (except `talk.md`, the Russian board between machines, and `split.md`, the Russian plan for splitting work into commits and samples). Chat with the user in Russian.
+- Code comments, identifiers, commit messages and docs in English (except `talk.md`, the Russian board between machines, and `split.md` / `results.md`, the Russian plans for splitting work into commits and samples). Chat with the user in Russian.
 - The user makes all commits. Propose a message, never run `git commit` or `git push`.
 - Never touch `../safety-monitoring/`. Write to `../samples/` only through `/sample`.
-- This repository (`monitoring-test`) is the private working and transfer repo between the laptop and the PC, not the graded one. Commit message quality here does not matter; do not comment on it. The graded history is built in `../safety-monitoring/` from samples. `talk.md` and `split.md` are working notes and are excluded from samples.
+- This repository (`monitoring-test`) is the private working and transfer repo between the laptop and the PC, not the graded one. Commit message quality here does not matter; do not comment on it. The graded history is built in `../safety-monitoring/` from samples. `talk.md`, `split.md` and `results.md` are working notes and are excluded from samples.
 - Thesis Section 5 (Application): the user decided not to think about it for now. Do not bring it up unless the user asks.
 
 ## Workflow

@@ -128,6 +128,59 @@ def postprocess(output: np.ndarray, names: list[str], lb: Letterbox, frame_shape
     return sorted(result, key=lambda d: d.confidence, reverse=True)
 
 
+CONFLICTING_PAIRS: tuple[tuple[str, str], ...] = (("head", "helmet"),)
+"""Class pairs that cannot both sit on one object: ``head`` means no hard hat, ``helmet`` means a hard hat."""
+
+
+def iou(a: tuple[float, ...], b: tuple[float, ...]) -> float:
+    """Intersection over union of two ``(x1, y1, x2, y2)`` boxes.
+
+    Args:
+        a: First box.
+        b: Second box.
+
+    Returns:
+        IoU in 0..1; 0 for empty boxes.
+
+    """
+    iw = max(0.0, min(a[2], b[2]) - max(a[0], b[0]))
+    ih = max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
+    inter = iw * ih
+    union = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter
+    return inter / union if union > 0 else 0.0
+
+
+def suppress_cross_class(dets: list[Detection], iou_threshold: float,
+                         pairs: tuple[tuple[str, str], ...] = CONFLICTING_PAIRS) -> list[Detection]:
+    """Keep only the more confident box of every overlapping pair of conflicting classes.
+
+    NMS runs per class, so a ``head`` box and a ``helmet`` box on one head both survive it,
+    and the ``head`` box turns a worker in a hard hat into a violation. Measured on the
+    Hard Hat Workers test split in ``ml/results/overlap_hhw.md`` (from ``ml/eval_overlap.py``).
+
+    Args:
+        dets: Detections after per-class NMS.
+        iou_threshold: Boxes of a conflicting pair with IoU at or above this are one object;
+            0 or less turns the suppression off.
+        pairs: Class pairs that exclude each other.
+
+    Returns:
+        Detections without the suppressed boxes, sorted by confidence, highest first.
+
+    """
+    ordered = sorted(dets, key=lambda d: d.confidence, reverse=True)
+    if iou_threshold <= 0:
+        return ordered
+    conflicts = {frozenset(p) for p in pairs}
+    kept: list[Detection] = []
+    for d in ordered:
+        if any(frozenset((k.cls_name, d.cls_name)) in conflicts and iou(k.box, d.box) >= iou_threshold
+               for k in kept):
+            continue
+        kept.append(d)
+    return kept
+
+
 def read_class_names(metadata: dict[str, str]) -> list[str]:
     """Read class names stored by the Ultralytics ONNX export.
 
@@ -152,7 +205,7 @@ class OnnxYoloDetector:
     """YOLO detector on ONNX Runtime (CPU)."""
 
     def __init__(self, model_path: Path, input_size: int, conf_threshold: float, iou_threshold: float,
-                 threads: int = 0):
+                 threads: int = 0, cross_class_iou: float = 0.0):
         """Load the model.
 
         Args:
@@ -161,6 +214,7 @@ class OnnxYoloDetector:
             conf_threshold: Minimum class score.
             iou_threshold: IoU threshold for NMS.
             threads: ONNX Runtime intra-op thread count; 0 keeps the default (all cores).
+            cross_class_iou: IoU threshold for :func:`suppress_cross_class`; 0 turns it off.
 
         Raises:
             FileNotFoundError: If the model file does not exist.
@@ -180,6 +234,7 @@ class OnnxYoloDetector:
         self._size = input_size
         self._conf = conf_threshold
         self._iou = iou_threshold
+        self._cross_iou = cross_class_iou
 
     def detect(self, frame: np.ndarray) -> list[Detection]:
         """Find objects on one frame.
@@ -188,10 +243,11 @@ class OnnxYoloDetector:
             frame: BGR image.
 
         Returns:
-            Detections on the original frame.
+            Detections on the original frame, after per-class NMS and cross-class suppression.
 
         """
         img, lb = letterbox(frame, self._size)
         blob = cv2.dnn.blobFromImage(img, 1 / 255.0, swapRB=True)
         output = self._session.run(None, {self._input_name: blob})[0]
-        return postprocess(output, self.names, lb, frame.shape, self._conf, self._iou)
+        dets = postprocess(output, self.names, lb, frame.shape, self._conf, self._iou)
+        return suppress_cross_class(dets, self._cross_iou)
