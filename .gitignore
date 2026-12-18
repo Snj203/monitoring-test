@@ -52,7 +52,6 @@ coverage/
 *.toc
 *.xdv
 *-blx.bib
-paper/*/main.pdf
 
 # IDE / OS
 .idea/

@@ -8,7 +8,7 @@ Basis for the AI-use declaration (guideline Appendix 1, §11) and the AI prompt 
 |---|---|
 | Claude Code (Anthropic) | code generation and review, tests, LaTeX layout, thesis review comments |
 
-## AI drafts in the thesis (paper/cur/)
+## AI drafts in the thesis
 
 Drafts written by AI start with `% AI-draft` in the .tex file and are rewritten by the author before the final report. Target for the final report: AI + plagiarism ≤ 30% (StrikePlagiarism).
 

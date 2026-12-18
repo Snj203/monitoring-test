@@ -13,7 +13,7 @@ Plans live outside the repo: `../../z/ext_plan_eng.md` (requirements FR/NFR, arc
 - `infra/` — configs for Compose services (MediaMTX, MinIO/RabbitMQ init).
 - `docker-compose.yml` — `docker compose up` starts infrastructure only (PostgreSQL, RabbitMQ with management UI, MinIO), services run from the IDE; `docker compose --profile app up` starts the whole system (demo, NFR-11). `.github/workflows/ci.yml` — tests on every push.
 - `docs/` — progress, decisions, traceability, AI-use log, guideline checklist.
-- `paper/cur/` — LaTeX thesis (build with latexmk, MiKTeX). `paper/old/` — accepted BSR proposal, source material. Rules in `paper/CLAUDE.md`.
+- Thesis: written in Overleaf and kept outside this repository (local build copies in `../paper/`, rules in `../paper/CLAUDE.md`).
 - Services talk through RabbitMQ; files go to MinIO; everything runs with Docker Compose.
 
 Folders are created as the work reaches them.

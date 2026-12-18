@@ -24,7 +24,7 @@
 
 Исследование: обучение модели, замеры скорости на двух CPU, анализ ошибки head+helmet → `ml/results/summary.md`. Диаграммы для раздела 3 и слайдов — `docs/diagrams/out/`.
 
-Текст: раздел 1 — надиктован автором (`paper/v3`), раздел 2 — таблицы FR/NFR из плана, проза ИИ (переписать по `z/skeleton_s2.md`), раздел 3 — ИИ из v1.
+Текст: раздел 1 — надиктован автором (`../paper/v3`), раздел 2 — таблицы FR/NFR из плана, проза ИИ (переписать по `z/skeleton_s2.md`), раздел 3 — ИИ из v1.
 
 ## 2. Код по папкам
 
@@ -37,7 +37,6 @@
 | `docker-compose.yml`, `.env.example` | по умолчанию PostgreSQL (5433), RabbitMQ, MinIO; профиль `app` — вся система | laptop |
 | `.github/workflows/ci.yml` | тесты трёх сервисов на push | laptop |
 | `docs/` | `traceability.md`, `decisions.md`, `progress.md`, `ai-usage.md`, `guideline-checklist.md`, `slides-draft.md`, `diagrams/` (TikZ → PDF/PNG) | оба |
-| `paper/` | `old/` — BSR, `cur/` — первый каркас; рабочие версии `v1`–`v3` не в git (см. п. 5) | pc + автор |
 
 ## 3. Что в samples 1–4 (`../samples/`, пересобраны на ПК 17.12)
 
@@ -134,9 +133,8 @@ git commit -m "Update project tooling notes"
   | sample8 | cv `ruff` + `pytest` | 32/32, ок |
   | sample9 | frontend test + lint + build | 10/10, ок |
 
+- **Перенос в `safety-monitoring`:** по `../samples/COMMITS.md` — все коммиты по samples 1–9 (20 шт.), проверено на временном репозитории.
 - **Как пересобрать:** копия предыдущего sample + файлы стадии из текущего репозитория, затем проверка из «Проверка».
-- **Не брать в samples:** `talk.md`, `split.md`, `results.md`, `paper/recordings.txt`, `paper/v1`–`v3` (не в git; `make_sample.py` берёт и неотслеживаемые файлы — поэтому не запускать его на рабочей папке без списков).
-- **Решить автору:**
-  - Диплом в репозитории: класть ли текст (`paper/v3`) в `safety-monitoring` и с какой стадии. Рекомендация — отдельной стадией после предзащиты, когда текст будет своим.
-  - Слияние с ноутбуком (`20dae41`) ещё не закоммичено (`git status` — «All conflicts fixed but you are still merging»): закоммитить до переноса samples в `safety-monitoring`.
-  - `paper/cur/v1` удалён из рабочей папки (перенесён в `paper/v1`) — это изменение тоже попадёт в следующий коммит.
+- **Не брать в samples:** `talk.md`, `split.md`, `results.md` (`make_sample.py` берёт и неотслеживаемые файлы — поэтому не запускать его на рабочей папке без списков). Диплом с 18.12 вне репозитория: `proj/paper/` (копии из Overleaf), в samples его нет.
+- **Осталось автору:**
+  - 18.12 папка `paper/` перенесена в `proj/paper/` (диплом ведётся в Overleaf): в git это удаление `paper/` — закоммитить.
