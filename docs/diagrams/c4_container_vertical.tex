@@ -1,0 +1,53 @@
+% C4 level 2, portrait layout for the thesis page (same content as c4_container.tex).
+% Dashed arrows are planned after the MVP.
+\documentclass[border=6pt]{standalone}
+\input{style}
+\begin{document}
+\begin{tikzpicture}
+  % inside the server: three rows, two columns
+  \node[c4] (web) at (-3.2,9.6)
+    {\cfour{Web application}{React, TypeScript, nginx}{Video upload, results, incidents, dashboard, zone editor}};
+  \node[c4] (api) at (3.2,9.6)
+    {\cfour{Backend API}{Java 21, Spring Boot}{Jobs, incidents, users and roles, zones, notifications}};
+  \node[c4] (db) at (-3.2,5.4)
+    {\cfour{Database}{PostgreSQL}{Jobs, violations, incidents, users, zones}};
+  \node[c4] (mq) at (3.2,5.4)
+    {\cfour{Message broker}{RabbitMQ}{Queues video.jobs and video.events}};
+  \node[c4] (s3) at (-3.2,1.2)
+    {\cfour{Object storage}{MinIO, S3 API}{Videos, snapshots, detection results}};
+  \node[c4] (cv) at (3.2,1.2)
+    {\cfour{CV service}{Python, FastAPI, ONNX Runtime}{Detection on CPU, tracking, zone rules, face blur}};
+
+  \begin{scope}[on background layer]
+    \node[boundary, fit=(web)(api)(db)(mq)(s3)(cv), inner xsep=20pt] (srv) {};
+  \end{scope}
+  \node[anchor=north west, font=\small\bfseries, text=sys] at ([yshift=-1pt]srv.south west)
+    {Company server, Docker Compose};
+
+  % outside
+  \node[person] (users) at (-3.2,13.4)
+    {\cfour{Users}{Person}{Officer, manager, administrator}};
+  \node[c4ext] (tg) at (3.2,13.4)
+    {\cfour{Telegram}{External system}{Bot API}};
+  \node[c4ext] (cams) at (3.2,-3.0)
+    {\cfour{IP cameras}{Existing equipment}{RTSP streams}};
+
+  \draw[rel] (users) -- node[lbl] {Uses\\{[}HTTPS{]}} (web);
+  \draw[rel] (web) -- node[lbl] {API calls\\{[}REST, JSON{]}} (api);
+  \draw[rel] (api.south west) -- node[lbl, pos=0.5] {Reads, writes\\{[}JDBC{]}} (db.north east);
+  \draw[rel, <->] (api) -- node[lbl] {Publishes jobs,\\consumes events\\{[}AMQP{]}} (mq);
+  \draw[rel, <->] (cv) -- node[lbl] {Consumes jobs,\\publishes events\\{[}AMQP{]}} (mq);
+  \draw[rel] (cv) -- node[lbl] {Reads videos,\\writes snapshots\\{[}S3{]}} (s3);
+  \draw[rel] ([xshift=9mm]api.south west) -- node[lbl, pos=0.62] {Stores videos,\\gives links\\{[}S3{]}} (s3.north east);
+
+  \draw[planned] (cams) -- node[lbl] {Video\\{[}RTSP{]}} (cv);
+  \draw[planned] (api) -- node[lbl] {Alerts\\{[}HTTPS{]}} (tg);
+  \draw[planned] (cv.east) -- ++(0.35,0) |- node[lbl, pos=0.25] {Zone\\rules\\{[}REST{]}} (api.east);
+
+  % legend
+  \begin{scope}[shift={(-4.9,-2.6)}, font=\scriptsize]
+    \draw[rel] (0,0) -- (1,0) node[right, text=black] {built in the MVP};
+    \draw[planned] (0,-0.45) -- (1,-0.45) node[right, text=black] {planned after the MVP};
+  \end{scope}
+\end{tikzpicture}
+\end{document}

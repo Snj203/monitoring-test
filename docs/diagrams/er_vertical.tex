@@ -1,0 +1,62 @@
+% Database ER diagram, portrait layout for the thesis page (same content as er.tex).
+% Orange tables exist in the MVP (V1 migration); blue ones are the target design.
+% Underlined = primary key, italic = foreign key. Lines: 1 to many unless marked.
+\documentclass[border=6pt]{standalone}
+\input{style}
+\newcommand{\pk}[1]{\underline{#1}}
+\newcommand{\fk}[1]{\textit{#1}}
+% \entity[style]{name}{position}{fields}: header + field list, fit node <name>-e for lines.
+\newcommand{\entity}[4][sys]{%
+  \node[draw=#1, fill=#1fill, thick, text width=3.5cm, align=center, font=\small\bfseries,
+        anchor=north, inner sep=3pt, text height=1.8ex, text depth=0.5ex] (#2) at #3 {\detokenize{#2}};
+  \node[draw=#1, thick, fill=white, text width=3.5cm, align=left, font=\scriptsize,
+        anchor=north, inner sep=3pt] (#2-b) at (#2.south) {#4};
+  \node[fit=(#2)(#2-b), inner sep=0pt] (#2-e) {};
+}
+\begin{document}
+\begin{tikzpicture}[
+    one/.style={pos=0.1, font=\scriptsize, fill=white, inner sep=1pt},
+    many/.style={pos=0.9, font=\scriptsize, fill=white, inner sep=1pt},
+    link/.style={draw=ext, thick}]
+  % row 1: users
+  \entity{telegram_link}{(0,0)}{\pk{id}\\ \fk{user\_id}\\ chat\_id\\ linked\_at}
+  \entity{app_user}{(4.6,0)}{\pk{id}\\ login\\ password\_hash\\ role: ADMIN | OFFICER | MANAGER\\ language: ky | ru\\ blocked\\ created\_at}
+  \entity{audit_record}{(9.2,0)}{\pk{id}\\ \fk{user\_id}\\ action\\ target\\ created\_at}
+  % row 2
+  \entity{zone_subscription}{(0,-4.8)}{\pk{\fk{user\_id}}\\ \pk{\fk{zone\_id}}}
+  \entity{incident_history}{(4.6,-4.8)}{\pk{id}\\ \fk{incident\_id}\\ \fk{user\_id}\\ from\_status, to\_status\\ comment\\ changed\_at}
+  \entity{snapshot}{(9.2,-4.8)}{\pk{id}\\ \fk{incident\_id}\\ object\_key\\ faces\_blurred\\ expires\_at}
+  % row 3
+  \entity{zone}{(0,-9.6)}{\pk{id}\\ \fk{camera\_id}\\ \fk{template\_id}\\ name\\ polygon\\ required\_items[ ]}
+  \entity{incident}{(4.6,-9.6)}{\pk{id}\\ \fk{camera\_id}\\ \fk{zone\_id}\\ item\_type\\ status\\ track\_id\\ started\_at, ended\_at\\ confidence}
+  % row 4
+  \entity{zone_template}{(0,-14.6)}{\pk{id}\\ name\\ required\_items[ ]}
+  \entity{camera}{(4.6,-14.6)}{\pk{id}\\ name\\ rtsp\_url\\ status: ONLINE | NO\_SIGNAL\\ last\_seen\_at}
+  % MVP, right column
+  \entity[mvp]{video_job}{(9.2,-10.2)}{\pk{id}\\ original\_filename\\ object\_key\\ size\_bytes\\ status\\ error\_message\\ result\_key\\ duration\_sec, fps\\ width, height\\ created\_at, updated\_at}
+  \entity[mvp]{violation}{(9.2,-15.6)}{\pk{id}\\ \fk{job\_id}\\ item\_type\\ start\_sec, end\_sec\\ confidence\\ box: x1, y1, x2, y2\\ snapshot\_key}
+
+  \begin{scope}[on background layer]
+    \node[draw=mvp, dashed, thick, rounded corners=6pt, inner sep=8pt,
+          fit=(video_job-e)(violation-e)] (mvpbox) {};
+  \end{scope}
+  \node[anchor=south, font=\small\bfseries, text=mvp] at (mvpbox.north) {Built in the MVP};
+
+  \draw[link] (app_user-e) -- node[one]{1} node[many]{0..1} (telegram_link-e);
+  \draw[link] (app_user-e) -- node[one]{1} node[many]{*} (audit_record-e);
+  \draw[link] (app_user-e) -- node[one]{1} node[many]{*} (zone_subscription-e);
+  \draw[link] (app_user-e) -- node[one]{1} node[many]{*} (incident_history-e);
+  \draw[link] (zone-e) -- node[one]{1} node[many]{*} (zone_subscription-e);
+  \draw[link] (incident-e) -- node[one]{1} node[many]{*} (incident_history-e);
+  \draw[link] (incident-e) -- node[one]{1} node[many]{*} (snapshot-e);
+  \draw[link] (zone-e) -- node[one]{1} node[many]{*} (incident-e);
+  \draw[link] (camera-e) -- node[one]{1} node[many]{*} (incident-e);
+  \draw[link] (camera-e) -- node[one]{1} node[many]{*} (zone-e);
+  \draw[link] (zone_template-e) -- node[one]{0..1} node[many]{*} (zone-e);
+  \draw[link] (video_job-e) -- node[one]{1} node[many]{*} (violation-e);
+
+  % legend
+  \node[anchor=north west, font=\scriptsize, align=left, text width=3.6cm] at (-1.75,-17.4)
+    {\pk{id}\quad primary key\\ \fk{user\_id}\quad foreign key\\ 1 / *\quad one to many\\ {[ ]}\quad array column};
+\end{tikzpicture}
+\end{document}

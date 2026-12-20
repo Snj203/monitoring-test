@@ -107,7 +107,23 @@ services:
     depends_on:
       - backend
 
+  # UI smoke tests: Selenium + headless Chromium against the frontend container.
+  # docker compose --profile app run --rm --build e2e   (reports and screenshots in e2e/target/)
+  e2e:
+    profiles: ["e2e"]
+    build: ./e2e
+    init: true          # reaps leftover chromium processes
+    shm_size: 1gb
+    environment:
+      BASE_URL: http://frontend
+    volumes:
+      - ./e2e/target:/e2e/target
+      - e2e-m2:/root/.m2
+    depends_on:
+      - frontend
+
 volumes:
   pgdata:
   rabbitdata:
   miniodata:
+  e2e-m2:
