@@ -9,7 +9,7 @@ Plans live outside the repo: `../../z/ext_plan_eng.md` (requirements FR/NFR, arc
 - `backend/` — Java 21, Spring Boot 3, Maven (`mvnw`): REST API, auth and roles, incidents, rules, notifications. PostgreSQL + Flyway, Testcontainers.
 - `cv/` — Python 3.12, FastAPI, pytest: detection (YOLO family, ONNX Runtime / OpenVINO), ByteTrack, time filter, face blur.
 - `frontend/` — React + TypeScript, Vite.
-- `e2e/` — UI smoke tests: Java 21, Maven, JUnit 6, Selenium 4 with headless Chromium. Run in Docker against the `app` profile; browser settings in `e2e/src/test/resources/browser.properties`.
+- `e2e/` — UI e2e tests: Java 21, Maven, JUnit 6, Selenium 4. Page objects in `pages/` + `components/`, test data through the REST API (`api/`), unique file names per test (`data/TestFiles`). Run in parallel (3 threads = 3 sessions of `selenium/standalone-chrome`) in an isolated Compose stack `monitoring-e2e` (`docker-compose.e2e.yml`); browser settings in `e2e/src/test/resources/browser.properties`.
 - `ml/` — training and experiment scripts (E1–E4), configs, results tables. Runs natively on the PC (CUDA), not in Docker. No datasets or weights in git.
 - `infra/` — configs for Compose services (MediaMTX, MinIO/RabbitMQ init).
 - `docker-compose.yml` — `docker compose up` starts infrastructure only (PostgreSQL, RabbitMQ with management UI, MinIO), services run from the IDE; `docker compose --profile app up` starts the whole system (demo, NFR-11). `.github/workflows/ci.yml` — tests on every push.
@@ -25,7 +25,7 @@ Folders are created as the work reaches them.
 - Backend (`backend/`): `./mvnw spring-boot:run` (needs the infrastructure), `./mvnw test` (Testcontainers, Docker must run).
 - CV (`cv/`): venv in `cv/.venv` (Python 3.12, `py -3.12 -m venv .venv`, `pip install -e ".[dev]"`). Run: `.venv/Scripts/python -m uvicorn app.main:app --port 8000`; tests `.venv/Scripts/python -m pytest -q`; lint `.venv/Scripts/ruff check .`. Model: `MODEL_PATH` (default `../ml/weights/ppe.onnx`).
 - Frontend (`frontend/`): `npm run dev` (proxy `/api` → :8080), `npm test`, `npm run lint`, `npm run build`.
-- E2E (`e2e/`): `docker compose --profile app up -d --build`, then `docker compose --profile app run --rm --build e2e` (Debian `chromium` + `chromium-driver` in the image, Selenium Manager off). Reports and failure screenshots in `e2e/target/`. Local run outside Docker: `./mvnw test` in `e2e/` (Selenium Manager finds Chrome), `-Dbrowser.headless=false` to watch.
+- E2E: `.\e2e\run.ps1` (or `e2e/run.sh`) builds and starts the isolated stack next to the demo one (no host ports, own volumes), runs the tests, always ends with `down -v`. One class: `.\e2e\run.ps1 -Dtest=UploadTest`. Reports in `e2e/target/surefire-reports/`, failure snapshots (screenshot, page.html, console.log, info.txt) in `e2e/target/failures/`. Threads = sessions: `E2E_THREADS` (default 3). Never run e2e against the demo stack: it would add test videos to its database.
 - ML (`ml/`, PC only): venv `ml/.venv` via uv (setup in `ml/requirements.txt`; `py -3.12` does not see the uv Python). Dataset subset: `.venv/Scripts/python.exe prepare_dataset.py datasets/hard-hat-workers datasets/hhw-head-helmet --keep head helmet`. Train + export: `.venv/Scripts/python.exe train.py --data datasets/hhw-head-helmet --time 10 --name hhw-yolo11n` (batch 8 on the 4 GB GPU; long runs as a detached process, only when the user asks).
 
 ## Backend packaging (package by layer)

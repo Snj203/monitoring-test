@@ -20,23 +20,29 @@ import java.util.Properties;
  * (upper case, dots and dashes replaced by underscores). System properties win over
  * environment variables, which win over the file.
  *
- * @param baseUrl         address of the UI, without a trailing slash
- * @param headless        run the browser without a window
- * @param windowWidth     browser window width in pixels
- * @param windowHeight    browser window height in pixels
- * @param pageLoadTimeout how long a page load may take
- * @param waitTimeout     default timeout of explicit waits
- * @param args            extra browser command-line switches
- * @param binary          browser executable; empty means the default Chrome found by Selenium Manager
- * @param driver          chromedriver executable; empty means Selenium Manager resolves it
+ * @param baseUrl           address of the UI as the browser sees it, without a trailing slash
+ * @param apiUrl            address of the REST API for test data, without a trailing slash
+ * @param remoteUrl         Selenium Grid address; empty means a local Chrome
+ * @param headless          run the browser without a window
+ * @param windowWidth       browser window width in pixels
+ * @param windowHeight      browser window height in pixels
+ * @param pageLoadTimeout   how long a page load may take
+ * @param waitTimeout       default timeout of explicit waits
+ * @param processingTimeout how long the CV service may take for a test video
+ * @param args              extra browser command-line switches
+ * @param binary            browser executable; empty means the default Chrome found by Selenium Manager
+ * @param driver            chromedriver executable; empty means Selenium Manager resolves it
  */
 public record BrowserConfig(
         String baseUrl,
+        String apiUrl,
+        Optional<String> remoteUrl,
         boolean headless,
         int windowWidth,
         int windowHeight,
         Duration pageLoadTimeout,
         Duration waitTimeout,
+        Duration processingTimeout,
         List<String> args,
         Optional<String> binary,
         Optional<String> driver) {
@@ -54,13 +60,17 @@ public record BrowserConfig(
     public static BrowserConfig load() {
         Properties file = readFile();
         Source source = key -> resolve(key, file);
+        String baseUrl = stripTrailingSlash(required(source, "base.url"));
         return new BrowserConfig(
-                stripTrailingSlash(required(source, "base.url")),
+                baseUrl,
+                optional(source.get("api.url")).map(BrowserConfig::stripTrailingSlash).orElse(baseUrl),
+                optional(source.get("browser.remote-url")),
                 Boolean.parseBoolean(required(source, "browser.headless")),
                 intValue(source, "browser.window.width"),
                 intValue(source, "browser.window.height"),
                 Duration.ofSeconds(intValue(source, "browser.page-load-timeout-sec")),
                 Duration.ofSeconds(intValue(source, "browser.wait-timeout-sec")),
+                Duration.ofSeconds(intValue(source, "processing-timeout-sec")),
                 list(source.get("browser.args")),
                 optional(source.get("browser.binary")),
                 optional(source.get("browser.driver")));
@@ -74,6 +84,16 @@ public record BrowserConfig(
      */
     public String url(String path) {
         return baseUrl + path;
+    }
+
+    /**
+     * Builds a full URL of the REST API.
+     *
+     * @param path path starting with {@code /api}
+     * @return API base URL followed by the path
+     */
+    public String apiUrl(String path) {
+        return apiUrl + path;
     }
 
     /** Lookup of one setting by key. */

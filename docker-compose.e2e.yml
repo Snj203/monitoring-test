@@ -1,0 +1,55 @@
+# Isolated stack for the UI e2e tests. Used together with docker-compose.yml:
+#   e2e/run.ps1  or  e2e/run.sh   (up -> tests -> down -v, also when the tests fail)
+#
+# Own project name, so its database, MinIO and queue volumes are separate from the demo stack
+# and are removed after the run. No host ports are published, so it runs next to the demo stack.
+
+name: monitoring-e2e
+
+services:
+  postgres:
+    ports: !reset []
+  rabbitmq:
+    ports: !reset []
+  minio:
+    ports: !reset []
+  frontend:
+    ports: !reset []
+
+  backend:
+    environment:
+      # Presigned video links must point to an address the browser container can reach.
+      MINIO_PUBLIC_ENDPOINT: http://minio:9000
+
+  # Browser: Chrome 159 + Selenium Grid 4.55.0 (same version as the selenium-java client).
+  selenium:
+    image: selenium/standalone-chrome:159.0-chromedriver-159.0-grid-4.55.0-20261212
+    shm_size: 2gb
+    environment:
+      # One browser session per test thread.
+      SE_NODE_MAX_SESSIONS: ${E2E_THREADS:-3}
+      SE_NODE_OVERRIDE_MAX_SESSIONS: "true"
+      # A session left open by a killed run is closed by the Grid after 5 minutes.
+      SE_NODE_SESSION_TIMEOUT: "300"
+      # Tests that wait for a free slot give up after 2 minutes instead of hanging.
+      SE_SESSION_REQUEST_TIMEOUT: "120"
+      SE_VNC_NO_PASSWORD: "true"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:4444/status | grep -q '\"ready\": *true'"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  # Test runner; started only by `run e2e`, never by `up`.
+  e2e:
+    profiles: ["e2e"]
+    build: ./e2e
+    environment:
+      BASE_URL: http://frontend
+      BROWSER_REMOTE_URL: http://selenium:4444
+      E2E_THREADS: ${E2E_THREADS:-3}
+    volumes:
+      - ./e2e/target:/e2e/target
+    depends_on:
+      frontend: { condition: service_started }
+      selenium: { condition: service_healthy }

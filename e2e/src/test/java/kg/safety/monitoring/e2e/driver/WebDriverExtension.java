@@ -1,24 +1,16 @@
 package kg.safety.monitoring.e2e.driver;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
-import java.util.logging.Level;
-import java.util.logging.Logger;
-
 import kg.safety.monitoring.e2e.config.BrowserConfig;
 import org.junit.jupiter.api.extension.AfterEachCallback;
-import org.junit.jupiter.api.extension.AfterTestExecutionCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
+import org.junit.jupiter.api.extension.LifecycleMethodExecutionExceptionHandler;
 import org.junit.jupiter.api.extension.ParameterContext;
 import org.junit.jupiter.api.extension.ParameterResolver;
-import org.openqa.selenium.OutputType;
-import org.openqa.selenium.TakesScreenshot;
+import org.junit.jupiter.api.extension.TestExecutionExceptionHandler;
 import org.openqa.selenium.WebDriver;
 
 /**
- * JUnit extension that gives each test its own browser and always closes it.
+ * JUnit extension that gives each test its own browser, snapshots it on failure and always closes it.
  *
  * <p>Test and lifecycle methods get {@link WebDriver} and {@link BrowserConfig} as
  * parameters. The browser starts on first use in a test and is closed:
@@ -28,16 +20,18 @@ import org.openqa.selenium.WebDriver;
  *       a {@code @BeforeEach} method or another extension fails;</li>
  *   <li>by the JVM shutdown hook of {@link DriverSession} if the run is interrupted.</li>
  * </ol>
- * A failed test leaves a screenshot in {@code target/screenshots/}.
+ *
+ * <p>When the test or one of its {@code @BeforeEach}/{@code @AfterEach} methods throws,
+ * {@link FailureSnapshot} saves the browser state right away, before anything else changes
+ * the page, and the error is rethrown unchanged.
  */
-public class WebDriverExtension implements ParameterResolver, AfterTestExecutionCallback, AfterEachCallback {
+public class WebDriverExtension implements ParameterResolver, AfterEachCallback,
+        TestExecutionExceptionHandler, LifecycleMethodExecutionExceptionHandler {
 
-    private static final Logger LOG = Logger.getLogger(WebDriverExtension.class.getName());
     private static final ExtensionContext.Namespace NAMESPACE =
             ExtensionContext.Namespace.create(WebDriverExtension.class);
     private static final String CONFIG_KEY = "config";
     private static final String SESSION_KEY = "session";
-    private static final Path SCREENSHOT_DIR = Path.of("target", "screenshots");
 
     /**
      * Tells JUnit which parameters this extension provides.
@@ -68,19 +62,44 @@ public class WebDriverExtension implements ParameterResolver, AfterTestExecution
     }
 
     /**
-     * Saves a screenshot if the test method failed, while the browser is still open.
+     * Snapshots the browser when the test method fails.
      *
-     * @param context current test context
+     * @param context   current test context
+     * @param throwable error of the test
+     * @throws Throwable the same error, always
      */
     @Override
-    public void afterTestExecution(ExtensionContext context) {
-        if (context.getExecutionException().isEmpty()) {
-            return;
-        }
-        DriverSession session = context.getStore(NAMESPACE).get(SESSION_KEY, DriverSession.class);
-        if (session != null) {
-            saveScreenshot(session, context);
-        }
+    public void handleTestExecutionException(ExtensionContext context, Throwable throwable) throws Throwable {
+        snapshot(context, "test", throwable);
+        throw throwable;
+    }
+
+    /**
+     * Snapshots the browser when a {@code @BeforeEach} method fails.
+     *
+     * @param context   current test context
+     * @param throwable error of the method
+     * @throws Throwable the same error, always
+     */
+    @Override
+    public void handleBeforeEachMethodExecutionException(ExtensionContext context, Throwable throwable)
+            throws Throwable {
+        snapshot(context, "@BeforeEach", throwable);
+        throw throwable;
+    }
+
+    /**
+     * Snapshots the browser when an {@code @AfterEach} method fails.
+     *
+     * @param context   current test context
+     * @param throwable error of the method
+     * @throws Throwable the same error, always
+     */
+    @Override
+    public void handleAfterEachMethodExecutionException(ExtensionContext context, Throwable throwable)
+            throws Throwable {
+        snapshot(context, "@AfterEach", throwable);
+        throw throwable;
     }
 
     /**
@@ -122,22 +141,19 @@ public class WebDriverExtension implements ParameterResolver, AfterTestExecution
     }
 
     /**
-     * Writes a PNG of the current page. Errors are logged, not thrown.
+     * Saves a failure snapshot if this test has an open browser.
      *
-     * @param session open browser session
-     * @param context failed test context, used for the file name
+     * @param context failed test context
+     * @param phase   where it failed
+     * @param failure the error
      */
-    private static void saveScreenshot(DriverSession session, ExtensionContext context) {
-        String name = context.getRequiredTestClass().getSimpleName() + "_"
-                + context.getRequiredTestMethod().getName() + ".png";
-        try {
-            Path source = ((TakesScreenshot) session.driver()).getScreenshotAs(OutputType.FILE).toPath();
-            Files.createDirectories(SCREENSHOT_DIR);
-            Path target = SCREENSHOT_DIR.resolve(name);
-            Files.copy(source, target, StandardCopyOption.REPLACE_EXISTING);
-            LOG.info("Screenshot of the failed test: " + target.toAbsolutePath());
-        } catch (IOException | RuntimeException e) {
-            LOG.log(Level.WARNING, "Cannot save screenshot " + name, e);
+    private static void snapshot(ExtensionContext context, String phase, Throwable failure) {
+        DriverSession session = context.getStore(NAMESPACE).get(SESSION_KEY, DriverSession.class);
+        if (session == null) {
+            return;
         }
+        String name = context.getRequiredTestClass().getSimpleName() + "_"
+                + context.getRequiredTestMethod().getName();
+        FailureSnapshot.save(session.driver(), name, phase, failure);
     }
 }

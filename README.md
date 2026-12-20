@@ -11,7 +11,7 @@ On-premise, CPU-only computer vision system: detects missing PPE (hard hat, vest
 | `backend/` | Spring Boot API: video upload and jobs (FR-01, FR-03); auth, incidents, rules, notifications later |
 | `cv/` | FastAPI CV service: queue worker, YOLO on ONNX Runtime, violation intervals; tracking and face blur later |
 | `frontend/` | React + TypeScript UI: upload, video list, result page with boxes |
-| `e2e/` | UI smoke tests: Selenium + headless Chromium in Docker |
+| `e2e/` | UI e2e tests: Selenium + `selenium/standalone-chrome`, isolated Docker stack |
 | `ml/` | Training and experiments E1–E4; `ml/weights/` holds the ONNX model (not in git) |
 | `docker-compose.yml` | Infrastructure by default, whole system with `--profile app` |
 | `docs/` | Progress log, decisions, traceability matrix, AI-use log, guideline checklist |
@@ -28,7 +28,7 @@ docker compose --profile app up -d --build
 
 Open http://localhost:3000, upload an MP4/MOV/AVI video, wait for status "Готово", click a violation to jump to it.
 
-UI smoke tests (system must be up): `docker compose --profile app run --rm --build e2e`.
+UI e2e tests: `./e2e/run.sh` (Windows: `.\e2e\run.ps1`). They start their own stack `monitoring-e2e` with separate volumes, so the demo data is not touched, and remove it afterwards.
 
 Development: `docker compose up -d` starts only PostgreSQL, RabbitMQ and MinIO; run the services from the IDE (commands in `CLAUDE.md`).
 
