@@ -43,7 +43,7 @@ def git(repo: Path, *args: str) -> str:
     return result.stdout.rstrip("\n")
 
 
-# Working notes between the laptop and PC sessions; they never go into samples or the final repository.
+# Old working notes (moved to z/ on 2026-12-21); still excluded in case a copy appears in the repo again.
 EXCLUDED = {"talk.md", "split.md", "results.md"}
 
 

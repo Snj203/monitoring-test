@@ -1,6 +1,6 @@
 # Diagrams
 
-TikZ sources for thesis Section 3 and the slides. Rendered files are in `out/` and kept in git, so the laptop can use them without LaTeX: `out/*.pdf` for the thesis (`\includegraphics`), `out/*.png` (300 dpi) for slides.
+TikZ sources for thesis Section 3 and the slides. Rendered files are in `out/` and kept in git, so they can be used without LaTeX: `out/*.pdf` for the thesis (`\includegraphics`), `out/*.png` (300 dpi) for slides.
 
 | File | What it shows | State |
 |---|---|---|

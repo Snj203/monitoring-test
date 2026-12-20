@@ -44,15 +44,15 @@ Controllers never call repositories directly. One interface + one `...Impl` clas
 - Server-side checks for every role restriction; a test that expects 403.
 - No secrets in git: `.env` is ignored, `.env.example` lists the keys.
 - Third-party datasets and models: record the license in `docs/decisions.md` (Ultralytics is AGPL-3.0, SH17 is non-commercial only — keep that visible).
-- Code comments, identifiers, commit messages and docs in English (except `talk.md`, the Russian board between machines, and `split.md` / `results.md`, the Russian plans for splitting work into commits and samples). Chat with the user in Russian.
+- Code comments, identifiers, commit messages and docs in English. Working notes outside the repo (`../../z/`) may be in Russian. Chat with the user in Russian.
 - The user makes all commits. Propose a message, never run `git commit` or `git push`.
 - Never touch `../safety-monitoring/`. Write to `../samples/` only through `/sample`.
-- This repository (`monitoring-test`) is the private working and transfer repo between the laptop and the PC, not the graded one. Commit message quality here does not matter; do not comment on it. The graded history is built in `../safety-monitoring/` from samples. `talk.md`, `split.md` and `results.md` are working notes and are excluded from samples.
+- This repository (`monitoring-test`) is the private working repo, not the graded one. Commit message quality here does not matter; do not comment on it. The graded history is built in `../safety-monitoring/` from samples. Work tracking lives outside the repo: `../../z/progress.md` (session log) and `../../z/tasks.md` (open tasks, technical notes).
 - Thesis Section 5 (Application): the user decided not to think about it for now. Do not bring it up unless the user asks.
 
 ## Workflow
 
 - Start of session: `/sync-check` (not `/status`: that name is a built-in Claude Code command). End: `/wrap`.
-- Work happens on two machines (laptop: services, Compose, CI; PC: `ml/` training and experiments, thesis build) in separate Claude sessions. They share state only through files: `talk.md` (repo root, in Russian, synced through git) is the board between them (tasks, handoffs, log). Weights go to `ml/weights/` (ignored), moved by hand.
+- Since 2026-12-21 all work is on the PC (the laptop is not used for now). Weights go to `ml/weights/` (ignored).
 - New requirement: `/feature FR-xx`. Experiment run: `/experiment E1`. Finished stage: `/sample`.
 - Thesis review: `thesis-reviewer` agent. Requirement coverage: `trace-checker` agent. Missing doc comments: `doc-checker` agent.
