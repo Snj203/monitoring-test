@@ -16,7 +16,7 @@ Newest entry on top. Written by `/wrap` at the end of each session, read by `/sy
 - Next: 20.12 demo stabilisation (clean old jobs in the DB, clean run, fresh screenshots with tracking), backup demo recording; 21.12 slides draft from `docs/diagrams/out/` and `ml/results/`. If time: `suppress_cross_class` in `cv/app/detector.py` + test.
 
 ## 2026-12-17 · laptop
-- Done: samples 1–4 in `../samples/` built from `b298001` + files of `dbb7769` by `split.md`, each checked (backend 13 tests, cv 19, frontend 10 + lint + build); `INDEX.md` source column fixed. ffmpeg 9.1 installed (winget, libx264).
+- Done: samples 1–4 in `../samples/` built from `6ae4a6f` + files of `1fb5969` by `split.md`, each checked (backend 13 tests, cv 19, frontend 10 + lint + build); `INDEX.md` source column fixed. ffmpeg 9.1 installed (winget, libx264).
 - Done: demo video `data/videos/demo-60s-720p.mp4` (4 Pexels clips, sources and license in `docs/decisions.md`); full run in Compose with the final `ppe.onnx`: 60 s 720p in 24.4 s → NFR-05 done in `docs/traceability.md`; 4 violations, none on the control clip. UI checked by eye via headless Chrome; screenshots in `data/screenshots/` (not in git).
 - Done: merge conflict in `talk.md` (both machines added lines) resolved; `ppe.onnx` and `ppe-416.onnx` are on the laptop and checked.
 - Problems / open: model findings handed to the PC (turbans/caps → `helmet`, `head`+`helmet` on one head because NMS is per class — fix deferred by the user, small heads in crowds missed). CI not checked: repo is private and `gh` is not installed — the user looks at Actions or installs `gh`. Old `smoke.mp4` jobs still in the DB (clean before slide screenshots?). Compose stopped.
