@@ -15,7 +15,7 @@ On-premise, CPU-only computer vision system: detects missing PPE (hard hat, vest
 | `ml/` | Training and experiments E1–E4; `ml/weights/` holds the ONNX model (not in git) |
 | `docker-compose.yml` | Infrastructure by default, whole system with `--profile app` |
 | `docs/` | Progress log, decisions, traceability matrix, AI-use log, guideline checklist |
-| `CLAUDE.md`, `.claude/` | Claude Code setup: project rules, agents, skills |
+| `CLAUDE.md`, `.claude/` | Claude Code setup: project rules, permissions |
 
 ## Quick start
 

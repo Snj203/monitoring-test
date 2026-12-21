@@ -12,6 +12,12 @@ Format:
 - Consequences: licenses, risks, what to measure
 ```
 
+## 2026-12-21 — UI end-to-end tests (PC)
+- Context: the UI had only Vitest/jsdom unit tests; the pre-defense needs the whole path checked in a real browser, headless, in Docker.
+- Options: Java + Selenium / TypeScript + `selenium-webdriver` in `frontend/`; browser: Chromium + chromedriver from Debian apt inside the runner / Selenium Manager downloads / `selenium/standalone-chrome`; target: the demo stack / a separate Compose project.
+- Chosen: Java 21 module `e2e/` (main stack of the author), JUnit 6.1.3, Selenium 4.55.0, Jackson 3 for API test data. Browser in `selenium/standalone-chrome:159.0-chromedriver-159.0-grid-4.55.0-20261212` (Grid version = client version), `SE_NODE_MAX_SESSIONS` = JUnit threads = `E2E_THREADS` (3). Separate project `monitoring-e2e` (`docker-compose.e2e.yml`): own volumes, ports reset, removed with `down -v` in `finally`/`trap`, so test videos never reach the demo database. Selenium Manager is used only for a local run outside Docker. Debian `chromium` in the runner was the first version and was dropped: it lags Chrome (156 vs 159) and the Grid gives parallel sessions.
+- Consequences: each test makes its own data (unique file names, REST upload) and checks only its rows; parallel run + random class order catch hidden dependencies. A `MethodOrderer` makes JUnit run a class's methods in one thread, so methods have no orderer. Surefire's JUnit provider is declared as a plugin dependency so the runner image works offline. Fixture `e2e/src/test/resources/fixtures/tiny.mp4` (2 s `testsrc`, 11 KB) is the only video in git.
+
 ## 2026-12-17 — One class per head: head/helmet suppression (FR-02, laptop)
 - Context: NMS runs per class, so on real videos one head sometimes gets both a `head` and a `helmet` box; the `head` box makes a worker in a hard hat a violation. Found on the demo videos (laptop), measured by the PC on the HHW test split (`ml/eval_overlap.py`, `ml/results/overlap_hhw.md`).
 - Options: fix in the model (more data, retrain) / class-agnostic NMS for all classes / suppress only conflicting pairs after per-class NMS.

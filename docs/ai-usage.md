@@ -1,6 +1,6 @@
 # AI usage log
 
-Basis for the AI-use declaration (guideline Appendix 1, §11) and the AI prompt records deliverable. Session logs are exported with `claude_guide/export_sessions.py` (outside the repo).
+Basis for the AI-use declaration (guideline Appendix 1, §11) and the AI prompt records deliverable. Session logs are exported with `z/claude_guide/export_sessions.py` (outside the repo).
 
 ## Tools
 
